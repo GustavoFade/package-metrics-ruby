@@ -37,6 +37,12 @@ module PackageMetrics
         nil
       end
 
+      def resolve_exact(qualified_name)
+        return nil if qualified_name.nil? || qualified_name.empty?
+
+        @types[named_key(qualified_name)]
+      end
+
       def types_in_namespace(namespace)
         sorted_types.select { |type| type.namespace == namespace }
       end

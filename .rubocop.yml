@@ -54,3 +54,11 @@ RSpec/MultipleExpectations:
 RSpec/SpecFilePathFormat:
   Exclude:
     - "spec/package_metrics/errors_spec.rb"
+
+RSpec/DescribeClass:
+  Exclude:
+    - "spec/integration/**/*"
+    - "spec/package_metrics/public_api_spec.rb"
+
+Style/FormatStringToken:
+  Enabled: false

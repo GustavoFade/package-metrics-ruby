@@ -91,47 +91,47 @@ are present.
 
 ### Tests for User Story 1 (write first, observe failing)
 
-- [ ] T028 [P] [US1] Create `spec/package_metrics/graph/namespace_resolver_spec.rb` covering lexical nesting, absolute `::` references, longest defined prefix, root resolution, unresolved external names, and per-analysis memoization
-- [ ] T029 [P] [US1] Create `spec/package_metrics/graph/package_spec.rb` covering the data-model §8 invariants (A/I/D formulas, zero-guard, sorted lists, no self-dependency, dependents/dependencies symmetry)
-- [ ] T030 [P] [US1] Create `spec/package_metrics/graph/dependency_graph_spec.rb` covering distinct-package counting, self-edge exclusion, duplicate-origin collapse, and `dependencies_of`/`dependents_of` queries
-- [ ] T031 [P] [US1] Create `spec/package_metrics/metrics/abstractness_spec.rb` with hand-calculated values (0/1 type, modules abstract, class-only-methods concrete, abstract class per FR-005)
-- [ ] T032 [P] [US1] Create `spec/package_metrics/metrics/afferent_coupling_spec.rb` with hand-calculated distinct-dependent counts
-- [ ] T033 [P] [US1] Create `spec/package_metrics/metrics/efferent_coupling_spec.rb` with hand-calculated distinct-dependency counts
-- [ ] T034 [P] [US1] Create `spec/package_metrics/metrics/instability_spec.rb` including the `Ca + Ce == 0 ⇒ 0.0` guard
-- [ ] T035 [P] [US1] Create `spec/package_metrics/metrics/distance_spec.rb` covering `|A + I − 1|` boundary values
-- [ ] T036 [P] [US1] Create `spec/package_metrics/metrics/zone_spec.rb` covering `pain`, `uselessness`, `adequate`, and the `distance >= 0.7`/midpoint `0.5` boundaries
-- [ ] T037 [P] [US1] Create `spec/package_metrics/graph/load_target_resolver_spec.rb` covering `require_relative` exact resolution, `require` exact-then-unique-suffix, `require_all` directory expansion, ambiguous, external, and dynamic targets
-- [ ] T038 [P] [US1] Create `spec/package_metrics/graph/package_builder_spec.rb` covering namespace grouping (immediate namespace package, namespaces without own types, `(root)` package, multi-file namespace aggregation)
-- [ ] T039 [P] [US1] Create `spec/package_metrics/report/overview_spec.rb`, `spec/package_metrics/report/ranking_spec.rb`, and `spec/package_metrics/report/skipped_file_spec.rb` covering totals, average distance (4 decimals, `0.0` empty), ranking tie-break order, and skipped-file fields
-- [ ] T040 [P] [US1] Create `spec/package_metrics/analysis_spec.rb` covering the orchestration: single read/parse per file, analyzed vs. skipped files, empty scope, deterministic ordering, and edges from both constants and loads
-- [ ] T041 [P] [US1] Create `spec/package_metrics/report/summary_spec.rb` asserting the exact English layout from contracts/report-data.md (header, totals line, metrics table, top issues) derived only from `AnalysisResult`
-- [ ] T042 [P] [US1] Create `spec/package_metrics/public_api_spec.rb` covering `PackageMetrics.analyze` with `String`, `Array`, and `Pathname` paths plus `root:`; `Package#` readers; `AnalysisResult#package(name)`; `PathError` for missing paths; and the guarantees: concurrent calls are independent, no mutable global state, no network, and `AnalysisResult` does not respond to `to_json`/`to_csv`
-- [ ] T043 [P] [US1] Create `spec/package_metrics/cli_spec.rb` covering `analyze PATHS` producing the summary on stdout, `--version`, `--help`, nonexistent path → exit 2, **no paths → exit 2**, and empty scope → warning on stderr with exit 0
-- [ ] T044 [P] [US1] Create `spec/integration/analysis_fixtures_spec.rb` asserting hand-calculated package metrics and edges for `clean_layers`, `cyclic_dependencies`, `god_package`, `abstractness`, `multi_file_namespace`, `external_constants`, `load_directives`, and `invalid_files` (file in `skipped_files`, analysis continues)
+- [X] T028 [P] [US1] Create `spec/package_metrics/graph/namespace_resolver_spec.rb` covering lexical nesting, absolute `::` references, longest defined prefix, root resolution, unresolved external names, and per-analysis memoization
+- [X] T029 [P] [US1] Create `spec/package_metrics/graph/package_spec.rb` covering the data-model §8 invariants (A/I/D formulas, zero-guard, sorted lists, no self-dependency, dependents/dependencies symmetry)
+- [X] T030 [P] [US1] Create `spec/package_metrics/graph/dependency_graph_spec.rb` covering distinct-package counting, self-edge exclusion, duplicate-origin collapse, and `dependencies_of`/`dependents_of` queries
+- [X] T031 [P] [US1] Create `spec/package_metrics/metrics/abstractness_spec.rb` with hand-calculated values (0/1 type, modules abstract, class-only-methods concrete, abstract class per FR-005)
+- [X] T032 [P] [US1] Create `spec/package_metrics/metrics/afferent_coupling_spec.rb` with hand-calculated distinct-dependent counts
+- [X] T033 [P] [US1] Create `spec/package_metrics/metrics/efferent_coupling_spec.rb` with hand-calculated distinct-dependency counts
+- [X] T034 [P] [US1] Create `spec/package_metrics/metrics/instability_spec.rb` including the `Ca + Ce == 0 ⇒ 0.0` guard
+- [X] T035 [P] [US1] Create `spec/package_metrics/metrics/distance_spec.rb` covering `|A + I − 1|` boundary values
+- [X] T036 [P] [US1] Create `spec/package_metrics/metrics/zone_spec.rb` covering `pain`, `uselessness`, `adequate`, and the `distance >= 0.7`/midpoint `0.5` boundaries
+- [X] T037 [P] [US1] Create `spec/package_metrics/graph/load_target_resolver_spec.rb` covering `require_relative` exact resolution, `require` exact-then-unique-suffix, `require_all` directory expansion, ambiguous, external, and dynamic targets
+- [X] T038 [P] [US1] Create `spec/package_metrics/graph/package_builder_spec.rb` covering namespace grouping (immediate namespace package, namespaces without own types, `(root)` package, multi-file namespace aggregation)
+- [X] T039 [P] [US1] Create `spec/package_metrics/report/overview_spec.rb`, `spec/package_metrics/report/ranking_spec.rb`, and `spec/package_metrics/report/skipped_file_spec.rb` covering totals, average distance (4 decimals, `0.0` empty), ranking tie-break order, and skipped-file fields
+- [X] T040 [P] [US1] Create `spec/package_metrics/analysis_spec.rb` covering the orchestration: single read/parse per file, analyzed vs. skipped files, empty scope, deterministic ordering, and edges from both constants and loads
+- [X] T041 [P] [US1] Create `spec/package_metrics/report/summary_spec.rb` asserting the exact English layout from contracts/report-data.md (header, totals line, metrics table, top issues) derived only from `AnalysisResult`
+- [X] T042 [P] [US1] Create `spec/package_metrics/public_api_spec.rb` covering `PackageMetrics.analyze` with `String`, `Array`, and `Pathname` paths plus `root:`; `Package#` readers; `AnalysisResult#package(name)`; `PathError` for missing paths; and the guarantees: concurrent calls are independent, no mutable global state, no network, and `AnalysisResult` does not respond to `to_json`/`to_csv`
+- [X] T043 [P] [US1] Create `spec/package_metrics/cli_spec.rb` covering `analyze PATHS` producing the summary on stdout, `--version`, `--help`, nonexistent path → exit 2, **no paths → exit 2**, and empty scope → warning on stderr with exit 0
+- [X] T044 [P] [US1] Create `spec/integration/analysis_fixtures_spec.rb` asserting hand-calculated package metrics and edges for `clean_layers`, `cyclic_dependencies`, `god_package`, `abstractness`, `multi_file_namespace`, `external_constants`, `load_directives`, and `invalid_files` (file in `skipped_files`, analysis continues)
 
 ### Implementation for User Story 1
 
-- [ ] T045 [P] [US1] Implement `lib/package_metrics/graph/namespace_resolver.rb` (lexical nesting outward, absolute from root, longest defined prefix, memoized per analysis)
-- [ ] T046 [P] [US1] Implement `lib/package_metrics/graph/package.rb` (frozen value object with derived A/I/D/zone and sorted lists) and factory `spec/factories/package.rb`
-- [ ] T047 [P] [US1] Implement `lib/package_metrics/graph/dependency.rb` (frozen source/target/origin, equality by pair, no self-edge)
-- [ ] T048 [US1] Implement `lib/package_metrics/graph/dependency_graph.rb` (ordered packages map, edge `Set`, `O(V + E)` `Ca`/`Ce` and queries) and factory `spec/factories/dependency_graph.rb`
-- [ ] T049 [P] [US1] Implement `lib/package_metrics/metrics/calculator.rb` (common contract) and `lib/package_metrics/metrics/abstractness.rb`
-- [ ] T050 [P] [US1] Implement `lib/package_metrics/metrics/afferent_coupling.rb`
-- [ ] T051 [P] [US1] Implement `lib/package_metrics/metrics/efferent_coupling.rb`
-- [ ] T052 [P] [US1] Implement `lib/package_metrics/metrics/instability.rb` (zero guard)
-- [ ] T053 [P] [US1] Implement `lib/package_metrics/metrics/distance.rb`
-- [ ] T054 [P] [US1] Implement `lib/package_metrics/metrics/zone.rb` (constants `ZONE_DISTANCE_THRESHOLD = 0.7`, `ZONE_MIDPOINT = 0.5`)
-- [ ] T055 [US1] Implement `lib/package_metrics/graph/load_target_resolver.rb` and emit `:load` edges from every package in the requiring file to every package in each resolved file
-- [ ] T056 [US1] Implement `lib/package_metrics/graph/package_builder.rb` with an injected grouping strategy, plus `lib/package_metrics/graph/grouping/namespace_grouping.rb` for the default immediate-namespace rule
-- [ ] T057 [P] [US1] Implement `lib/package_metrics/report/overview.rb` (totals, average distance, zone counts, skipped count; `packages_above_distance` stays `0` until US2)
-- [ ] T058 [P] [US1] Implement `lib/package_metrics/report/ranking.rb` (D desc, `Ca + Ce` desc, name asc)
-- [ ] T059 [P] [US1] Implement `lib/package_metrics/report/skipped_file.rb`
-- [ ] T060 [US1] Implement `lib/package_metrics/report/analysis_result.rb` with immutable metadata (paths, grouping, excludes, thresholds, `fail_above_distance`), packages, overview, ranking, and skipped files; add factory `spec/factories/analysis_result.rb` and `spec/package_metrics/report/analysis_result_spec.rb` for schema/tool version and determinism
-- [ ] T061 [US1] Implement `lib/package_metrics/analysis.rb` orchestrating discovery → parse once → registry → reference/load resolution → package building → graph → metrics → `AnalysisResult`
-- [ ] T062 [US1] Implement `lib/package_metrics/report/summary.rb` (English terminal text from contracts/report-data.md, no I/O)
-- [ ] T063 [US1] Implement `PackageMetrics.analyze` in `lib/package_metrics.rb` (normalize `String`/`Pathname`/`Array`, resolve `root`, validate existence with `PathError`, build `AnalysisResult` with the defaults; the programmatic `config:` parameter is completed in US3, T089)
-- [ ] T064 [US1] Implement `lib/package_metrics/cli.rb` with `OptionParser`: `analyze` subcommand, positional paths, `--version`, `--help`, terminal summary on stdout, exit codes 0/2 (including the no-paths/no-config usage error), and warnings on stderr
-- [ ] T065 [US1] Run `bundle exec rspec spec/package_metrics spec/integration/analysis_fixtures_spec.rb` and fix failures until the US1 independent test passes
+- [X] T045 [P] [US1] Implement `lib/package_metrics/graph/namespace_resolver.rb` (lexical nesting outward, absolute from root, longest defined prefix, memoized per analysis)
+- [X] T046 [P] [US1] Implement `lib/package_metrics/graph/package.rb` (frozen value object with derived A/I/D/zone and sorted lists) and factory `spec/factories/package.rb`
+- [X] T047 [P] [US1] Implement `lib/package_metrics/graph/dependency.rb` (frozen source/target/origin, equality by pair, no self-edge)
+- [X] T048 [US1] Implement `lib/package_metrics/graph/dependency_graph.rb` (ordered packages map, edge `Set`, `O(V + E)` `Ca`/`Ce` and queries) and factory `spec/factories/dependency_graph.rb`
+- [X] T049 [P] [US1] Implement `lib/package_metrics/metrics/calculator.rb` (common contract) and `lib/package_metrics/metrics/abstractness.rb`
+- [X] T050 [P] [US1] Implement `lib/package_metrics/metrics/afferent_coupling.rb`
+- [X] T051 [P] [US1] Implement `lib/package_metrics/metrics/efferent_coupling.rb`
+- [X] T052 [P] [US1] Implement `lib/package_metrics/metrics/instability.rb` (zero guard)
+- [X] T053 [P] [US1] Implement `lib/package_metrics/metrics/distance.rb`
+- [X] T054 [P] [US1] Implement `lib/package_metrics/metrics/zone.rb` (constants `ZONE_DISTANCE_THRESHOLD = 0.7`, `ZONE_MIDPOINT = 0.5`)
+- [X] T055 [US1] Implement `lib/package_metrics/graph/load_target_resolver.rb` and emit `:load` edges from every package in the requiring file to every package in each resolved file
+- [X] T056 [US1] Implement `lib/package_metrics/graph/package_builder.rb` with an injected grouping strategy, plus `lib/package_metrics/graph/grouping/namespace_grouping.rb` for the default immediate-namespace rule
+- [X] T057 [P] [US1] Implement `lib/package_metrics/report/overview.rb` (totals, average distance, zone counts, skipped count; `packages_above_distance` stays `0` until US2)
+- [X] T058 [P] [US1] Implement `lib/package_metrics/report/ranking.rb` (D desc, `Ca + Ce` desc, name asc)
+- [X] T059 [P] [US1] Implement `lib/package_metrics/report/skipped_file.rb`
+- [X] T060 [US1] Implement `lib/package_metrics/report/analysis_result.rb` with immutable metadata (paths, grouping, excludes, thresholds, `fail_above_distance`), packages, overview, ranking, and skipped files; add factory `spec/factories/analysis_result.rb` and `spec/package_metrics/report/analysis_result_spec.rb` for schema/tool version and determinism
+- [X] T061 [US1] Implement `lib/package_metrics/analysis.rb` orchestrating discovery → parse once → registry → reference/load resolution → package building → graph → metrics → `AnalysisResult`
+- [X] T062 [US1] Implement `lib/package_metrics/report/summary.rb` (English terminal text from contracts/report-data.md, no I/O)
+- [X] T063 [US1] Implement `PackageMetrics.analyze` in `lib/package_metrics.rb` (normalize `String`/`Pathname`/`Array`, resolve `root`, validate existence with `PathError`, build `AnalysisResult` with the defaults; the programmatic `config:` parameter is completed in US3, T089)
+- [X] T064 [US1] Implement `lib/package_metrics/cli.rb` with `OptionParser`: `analyze` subcommand, positional paths, `--version`, `--help`, terminal summary on stdout, exit codes 0/2 (including the no-paths/no-config usage error), and warnings on stderr
+- [X] T065 [US1] Run `bundle exec rspec spec/package_metrics spec/integration/analysis_fixtures_spec.rb` and fix failures until the US1 independent test passes
 
 **Checkpoint**: US1 is fully functional and is the MVP.
 

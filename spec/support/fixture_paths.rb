@@ -3,7 +3,7 @@
 # Helpers for resolving paths inside spec/fixtures.
 module FixturePaths
   def fixtures_root
-    Pathname.new(File.expand_path("fixtures", __dir__))
+    Pathname.new(File.expand_path("../fixtures", __dir__))
   end
 
   def fixture_path(*parts)

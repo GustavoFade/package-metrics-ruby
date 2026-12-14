@@ -13,7 +13,42 @@ require "package_metrics/parser/analyzed_file"
 require "package_metrics/parser/visitor"
 
 require "package_metrics/graph/type_registry"
+require "package_metrics/graph/namespace_resolver"
+require "package_metrics/graph/load_target_resolver"
+require "package_metrics/graph/grouping/namespace_grouping"
+require "package_metrics/graph/package"
+require "package_metrics/graph/dependency"
+require "package_metrics/graph/dependency_graph"
+require "package_metrics/graph/package_builder"
+
+require "package_metrics/metrics/calculator"
+require "package_metrics/metrics/abstractness"
+require "package_metrics/metrics/afferent_coupling"
+require "package_metrics/metrics/efferent_coupling"
+require "package_metrics/metrics/instability"
+require "package_metrics/metrics/distance"
+require "package_metrics/metrics/zone"
+
+require "package_metrics/report/metadata"
+require "package_metrics/report/overview"
+require "package_metrics/report/ranking"
+require "package_metrics/report/skipped_file"
+require "package_metrics/report/analysis_result"
+require "package_metrics/report/summary"
+
+require "package_metrics/analysis"
 
 # Static architecture metrics for Ruby projects.
 module PackageMetrics
+  # Analyzes one or more paths and returns an immutable AnalysisResult.
+  def self.analyze(paths, root: Dir.pwd, config: nil)
+    Analysis.new(root: root, paths: normalize_paths(paths), config: config).call
+  end
+
+  def self.normalize_paths(paths)
+    Array(paths).map(&:to_s)
+  end
+  private_class_method :normalize_paths
 end
+
+require "package_metrics/cli"
