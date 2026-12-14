@@ -208,15 +208,15 @@ exclusions, grouping, and thresholds are applied; override `--grouping` and add
 
 **Purpose**: Documentation, packaging, performance evidence, and the constitution's quality gates.
 
-- [ ] T092 [P] Update `README.md` for this delivery: terminal summary as default output, JSON/CSV/exit codes, configuration reference, programmatic API, the documented static-analysis limitations (`send`, `const_get`, `method_missing`, conditional autoload, external constants, dynamic/ambiguous loads, coarse `require_all`), and a **§Performance** section for the benchmark evidence. Keep HTML documented as a future frontend feature with the maintainer-approved deferral.
-- [ ] T093 [P] Create `spec/benchmarks/analysis_benchmark.rb` with `benchmark-ips` over a synthetic 1,000-file project (generated in a `Dir.mktmpdir`, not committed) measuring **parser, graph, metrics, and export stages separately plus end to end**, excluded from the default suite
-- [ ] T094 Run the benchmark from T093 and record the baseline and final measurements in `README.md` §Performance against the SC-006 target (1,000 files < 60 s)
-- [ ] T095 Build and smoke-test the packaged gem: `gem build package-metrics.gemspec`, install the resulting `.gem` into a temporary `GEM_HOME`, and verify `package-metrics --version` and a summary run over `examples/simple_app/lib` work offline (SC-002)
-- [ ] T096 Run `bundle exec rubocop` and refactor until there are zero offenses, keeping methods small and names intention-revealing (use the `clean-code` skill)
-- [ ] T097 Run the full quality gates through Docker Compose (`bundle exec rspec`, `bundle exec rubocop`, and the example analysis with `--format json --output -`) and update `.github/workflows/ci.yml` with the example-analysis step, confirming it uses the same image and the same commands (local/CI parity)
-- [ ] T098 Execute the quickstart.md walkthrough end to end (summary, JSON, CSV, gate, config, thresholds, API, edge cases) and fix any divergence from the contracts
-- [ ] T099 Verify determinism: run the JSON export twice over `examples/simple_app/lib` and over a fixture, and diff the outputs byte for byte
-- [ ] T100 Perform the Definition of Done review from `AGENT.md` §14 and confirm the Constitution Check in `plan.md` still holds (only the recorded Principle VI deferral, Complexity Tracking approved)
+- [X] T092 [P] Update `README.md` for this delivery: terminal summary as default output, JSON/CSV/exit codes, configuration reference, programmatic API, the documented static-analysis limitations (`send`, `const_get`, `method_missing`, conditional autoload, external constants, dynamic/ambiguous loads, coarse `require_all`), and a **§Performance** section for the benchmark evidence. Keep HTML documented as a future frontend feature with the maintainer-approved deferral.
+- [X] T093 [P] Create `spec/benchmarks/analysis_benchmark.rb` with `benchmark-ips` over a synthetic 1,000-file project (generated in a `Dir.mktmpdir`, not committed) measuring **parser, graph, metrics, and export stages separately plus end to end**, excluded from the default suite
+- [X] T094 Run the benchmark from T093 and record the baseline and final measurements in `README.md` §Performance against the SC-006 target (1,000 files < 60 s)
+- [X] T095 Build and smoke-test the packaged gem: `gem build package-metrics.gemspec`, install the resulting `.gem` into a temporary `GEM_HOME`, and verify `package-metrics --version` and a summary run over `examples/simple_app/lib` work offline (SC-002)
+- [X] T096 Run `bundle exec rubocop` and refactor until there are zero offenses, keeping methods small and names intention-revealing (use the `clean-code` skill)
+- [X] T097 Run the full quality gates through Docker Compose (`bundle exec rspec`, `bundle exec rubocop`, and the example analysis with `--format json --output -`) and update `.github/workflows/ci.yml` with the example-analysis step, confirming it uses the same image and the same commands (local/CI parity)
+- [X] T098 Execute the quickstart.md walkthrough end to end (summary, JSON, CSV, gate, config, thresholds, API, edge cases) and fix any divergence from the contracts
+- [X] T099 Verify determinism: run the JSON export twice over `examples/simple_app/lib` and over a fixture, and diff the outputs byte for byte
+- [X] T100 Perform the Definition of Done review from `AGENT.md` §14 and confirm the Constitution Check in `plan.md` still holds (only the recorded Principle VI deferral, Complexity Tracking approved)
 
 ---
 

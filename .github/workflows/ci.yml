@@ -28,3 +28,6 @@ jobs:
 
       - name: RuboCop
         run: bundle exec rubocop
+
+      - name: Example analysis
+        run: bundle exec bin/package-metrics analyze examples/simple_app/lib --format json --output - > /dev/null

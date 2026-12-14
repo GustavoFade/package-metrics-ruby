@@ -1,0 +1,21 @@
+# Version control and local tooling
+.git/
+.github/
+.claude/
+.ruby-lsp/
+.specify/
+
+# Local dependencies and build output
+.bundle/
+vendor/bundle/
+pkg/
+tmp/
+coverage/
+*.gem
+*.log
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

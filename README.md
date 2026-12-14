@@ -91,36 +91,58 @@ to parse the source code.
 ### Command line
 
 ```sh
-# Analyze lib/ and print a summary to the terminal
+# Analyze lib/ and print the terminal summary (default output)
 package-metrics analyze lib/
 
-# Generate the HTML report for the architect
-package-metrics analyze lib/ --format html --output tmp/architecture.html
+# Export JSON to stdout (ideal for CI and pipes)
+package-metrics analyze lib/ --format json --output -
 
-# Export data as JSON for integration with other tools
-package-metrics analyze lib/ --format json --output tmp/metrics.json
+# Export CSV to a file
+package-metrics analyze lib/ --format csv --output tmp/metrics.csv
+
+# CI gate: exit code 1 when any package has D > 0.7
+package-metrics analyze lib/ --fail-above-distance 0.7
+
+# Report the configured distance, Ca, and Ce thresholds per package
+package-metrics analyze lib/ --thresholds \
+  --threshold-distance 0.7 --threshold-afferent 20 --threshold-efferent 20
 ```
 
 Main options:
 
 | Option | Description |
 | --- | --- |
-| `--format html\|json\|csv` | Output format (default: `html`). |
-| `--output FILE` | Destination file (or directory). Default: `tmp/package_metrics/report.html`. |
+| `--format summary\|json\|csv` | Output format (default: `summary`). `html` is not part of this delivery. |
+| `--output FILE` | Destination file; `-` writes to stdout. Default for exports: `tmp/package_metrics/report.<format>`. |
 | `--grouping namespace\|file\|class` | Metric aggregation level (default: `namespace`). |
-| `--exclude GLOB` | Excludes paths from the analysis (repeatable). |
-| `--config FILE` | Configuration file path. |
-| `--fail-above-distance N` | Returns exit code `1` if any package has `D > N` (useful in CI). |
-| `--thresholds` | Lists the configured thresholds and each package's status. |
+| `--exclude GLOB` | Adds an exclusion pattern (repeatable; additive to the file). |
+| `--config FILE` | Configuration file path (default: `.package_metrics.yml` when present). |
+| `--fail-above-distance N` | Sets the distance threshold and returns exit code `1` if any package has `D > N`. |
+| `--threshold-distance N` | Informational distance threshold (no gate). |
+| `--threshold-afferent N` | Informational `Ca` threshold (no gate). |
+| `--threshold-efferent N` | Informational `Ce` threshold (no gate). |
+| `--thresholds` | Prints the effective thresholds and each package's status. |
+| `--version` / `--help` | Prints the version or usage. |
+
+Exit codes:
+
+| Code | When |
+| --- | --- |
+| `0` | Success, including an empty scope (with a warning). |
+| `1` | `--fail-above-distance` active and at least one package exceeds it. |
+| `2` | Usage error, invalid configuration, nonexistent path, or unsupported format. |
+
+`Ca`, `Ce`, and `--threshold-distance` without `--fail-above-distance` never
+change the exit code. Skipped-file and empty-scope warnings go to `stderr`.
 
 ### Ruby API
 
 ```ruby
 require "package_metrics"
 
-report = PackageMetrics.analyze("lib")
+result = PackageMetrics.analyze("lib")
 
-report.packages.each do |package|
+result.packages.each do |package|
   puts format(
     "%-40s Ca=%d Ce=%d A=%.2f I=%.2f D=%.2f",
     package.name,
@@ -132,14 +154,31 @@ report.packages.each do |package|
   )
 end
 
-# Packages farthest from the main sequence
-report.packages.max_by(3, &:distance)
-
-# Generate the HTML programmatically
-File.write("architecture.html", report.to_html)
+result.package("MyApp::Billing")  # => Package or nil
+result.overview.package_count
+result.ranking                    # package names ordered by D, coupling, name
+result.skipped_files              # files not analyzed, with stable reasons
+result.metadata.grouping          # effective paths, grouping, excludes, thresholds
 ```
 
-Each `PackageMetrics::Package` exposes:
+Programmatic configuration (`Hash` or `PackageMetrics::Configuration`):
+
+```ruby
+PackageMetrics.analyze(
+  ["lib", "app"],
+  config: { grouping: :file, thresholds: { distance: 0.7 } }
+)
+```
+
+Exporters are pure functions; the CLI decides where to write:
+
+```ruby
+PackageMetrics::Report::Summary.call(result)       # terminal text
+PackageMetrics::Report::JsonExporter.call(result)  # JSON schema 1.0
+PackageMetrics::Report::CsvExporter.call(result)   # CSV (RFC 4180)
+```
+
+Each `PackageMetrics::Graph::Package` exposes:
 
 ```ruby
 package.name                 # => "MyApp::Billing"
@@ -148,31 +187,29 @@ package.efferent_coupling    # => 2  (Ce)
 package.abstractness         # => 0.5 (A)
 package.instability          # => 0.4 (I)
 package.distance             # => 0.1 (D)
-package.dependencies         # packages it depends on
-package.dependents           # packages that depend on it
+package.zone                 # => :adequate, :pain, or :uselessness
+package.dependencies         # packages it depends on (sorted)
+package.dependents           # packages that depend on it (sorted)
 ```
 
-## HTML report
+The result is immutable and deterministic: no timestamps, no absolute paths,
+and no network access.
 
-The generated report is self-contained (HTML + CSS + JS embedded, no external
-dependencies) and includes:
+## HTML report (future frontend)
 
-- **Overview** — total packages analyzed, average `D`, and how many packages
-  exceed the configured thresholds;
-- **Metrics table** — `Ca`, `Ce`, `A`, `I`, and `D` per package, with sorting
-  and filters;
-- **`A × I` diagram** — scatter plot with the main sequence, highlighting
-  packages in the pain and uselessness zones;
-- **Dependency details** — for each package, who depends on it and what it
-  depends on;
-- **Issue ranking** — packages with the highest distance `D` and the largest
-  couplings.
+HTML/ERB report generation is **not part of this delivery**. The backend
+produces the complete FR-010 data contract — the same dataset behind the
+terminal summary, JSON, and CSV — so a separate frontend feature can render the
+interactive report (overview, metrics table, `A × I` diagram, dependency
+details, and issue ranking) without recalculating metrics.
 
-The file can be opened directly in a browser or published to any static server.
+Requesting `--format html` in this version exits with code `2` and a message
+explaining the scope. The `report` section of the configuration file is accepted
+and ignored until the frontend lands.
 
 ## Configuration
 
-Create a `.package_metrics.yml` file at the project root:
+Create a `.package_metrics.yml` file at the project root (or pass `--config FILE`):
 
 ```yaml
 paths:
@@ -190,7 +227,7 @@ thresholds:
   afferent: 20        # warn when Ca > 20
   efferent: 20        # warn when Ce > 20
 
-report:
+report:               # reserved for the future frontend; ignored here
   title: "Architecture — My Project"
   output: tmp/package_metrics/report.html
 ```
@@ -199,64 +236,114 @@ report:
 package-metrics analyze --config .package_metrics.yml
 ```
 
+The file is read with `YAML.safe_load` (no permitted classes, no aliases).
+Unknown keys produce a warning on `stderr` and are ignored. Invalid YAML, an
+unknown grouping, a distance outside `[0, 1]`, or a negative `Ca`/`Ce`
+threshold exit with code `2`.
+
+**Precedence: CLI > configuration file > defaults.**
+
+- Positional `PATHS` replace the file's `paths`.
+- `--exclude` is additive to the file's `exclude` list.
+- `--grouping` and threshold options replace the file's values.
+- `--fail-above-distance` prevails over `thresholds.distance` and enables the
+  gate.
+
+Paths and exclusions are resolved from the working directory (not the config
+file's directory). Exclusions use `File.fnmatch` with
+`FNM_PATHNAME | FNM_EXTGLOB` over POSIX relative paths.
+
 ## Limitations
 
-- The analysis is **static**: dynamic calls (`send`, `const_get`,
-  `method_missing`, conditional autoload) are not detected.
+- The analysis is **static**: the analyzed code is never loaded or executed.
+  Dynamic calls (`send`, `const_get`, `method_missing`, conditional autoload)
+  are not detected.
 - References to constants from external gems are ignored; only dependencies
-  internal to the project enter the graph.
+  internal to the analyzed scope enter the graph.
+- `require` is resolved against the analysis roots and, when unique, a path
+  suffix. Ambiguous or external targets are ignored.
+- `require_all` is a coarse dependency: every in-scope Ruby file under the
+  resolved directory becomes a dependency.
+- Load directives with dynamic arguments (`require expr`, interpolated paths)
+  are ignored.
+- Inheritance and ancestors are not resolved; a superclass constant is counted
+  only when it resolves to an internal type, like any other reference.
 - Anonymous classes and `Struct.new`/`Class.new` are associated with the
   namespace where they are defined.
+- A module that only contains other declarations acts as a namespace and is not
+  counted as a type; modules with their own methods count as abstract types.
+
+## Performance
+
+The analysis reads and parses each file at most once, keeps compact records
+instead of ASTs, memoizes namespace resolution per analysis, stores edges in a
+`Set`, and builds/traverses the graph in `O(V + E)`. Metrics and exports are
+derived from the same in-memory result.
+
+The benchmark is an on-demand script and is **not** part of the default suite:
+
+```sh
+bundle exec ruby spec/benchmarks/analysis_benchmark.rb
+```
+
+It generates a synthetic 1,000-file project in a temporary directory and reports
+parser, graph/metrics, export, and end-to-end timings. Target (SC-006): 1,000
+Ruby files in under 60 seconds.
+
+Baseline results for this delivery (Ruby 4.0.1, Linux x86_64/WSL2, single run of
+`benchmark-ips` with 1-second warmup and 3-second measurement per stage):
+
+| Stage (1,000 files) | Iterations/s | Time per iteration |
+| --- | ---: | ---: |
+| Parser (discovery + read + Prism parse + extraction) | 11.7 | 85.78 ms |
+| Graph (1,000 packages, 1,000 edges, derived couplings) | 287.6 | 3.48 ms |
+| Metrics (1,000 `Package` objects derived) | 543.6 | 1.84 ms |
+| Export (summary + JSON + CSV) | 61.9 | 16.14 ms |
+| **End to end** (`PackageMetrics.analyze`) | **7.9** | **126.77 ms** |
+
+The end-to-end analysis of 1,000 files is two orders of magnitude below the
+60-second target (SC-006). Parsing dominates the runtime; the graph, metrics,
+and export stages are proportional to the input.
 
 ## Development
 
 ### Environment setup
 
+The canonical environment is Docker Compose with the same `ruby:3.3-slim` image
+used in CI:
+
 ```sh
 git clone https://github.com/<org>/package-metrics.git
 cd package-metrics
+docker compose build
+docker compose run --rm app bundle install
+```
+
+Local execution with Ruby >= 3.1 is also supported:
+
+```sh
 bundle install
 ```
 
 ### Tests
 
-Tests are written with **RSpec** and cover code analysis and the calculation of
-each metric:
+Tests are written with **RSpec** and cover the parser, graph, metrics, reports,
+configuration, API, and the full CLI flow:
 
 ```sh
 bundle exec rspec
 ```
 
-The suite uses two complementary resources:
+The suite uses complementary resources:
 
-- **Fixtures** (`spec/fixtures/`) — small real Ruby projects used as analyzer
-  input. Each fixture isolates one scenario (e.g., `cyclic_dependencies`,
-  `clean_layers`, `god_package`) and allows the dependency graph and metrics to
-  be verified end to end.
-- **FactoryBot factories** (`spec/factories/`) — builders for domain objects
-  (`class_metric`, `package`, `dependency_graph`, `analysis_report`), used to
-  assemble test scenarios without coupling specs to the parser's internals.
-
-Example usage:
-
-```ruby
-# spec/metrics/instability_spec.rb
-RSpec.describe PackageMetrics::Metrics::Instability do
-  subject(:instability) { described_class.call(package) }
-
-  context "when Ca = 3 and Ce = 2" do
-    let(:package) { build(:package, afferent_coupling: 3, efferent_coupling: 2) }
-
-    it { is_expected.to be_within(0.0001).of(0.4) }
-  end
-
-  context "when the package has no dependencies" do
-    let(:package) { build(:package, afferent_coupling: 0, efferent_coupling: 0) }
-
-    it { is_expected.to eq(0.0) }
-  end
-end
-```
+- **Fixtures** (`spec/fixtures/projects/`) — small real Ruby projects, each
+  isolating one scenario (`clean_layers`, `cyclic_dependencies`, `god_package`,
+  `abstractness`, `multi_file_namespace`, `external_constants`,
+  `load_directives`, `invalid_files`, `empty_scope`).
+- **Golden files** (`spec/fixtures/expected/`) — hand-calculated JSON and CSV
+  outputs for `clean_layers`, compared byte for byte.
+- **FactoryBot factories** (`spec/factories/`) — builders for `type_definition`,
+  `reference`, `package`, `dependency_graph`, and `analysis_result`.
 
 ### Project structure
 
@@ -265,24 +352,44 @@ package-metrics/
 ├── bin/
 │   └── package-metrics          # CLI executable
 ├── lib/
-│   ├── package_metrics.rb
+│   ├── package_metrics.rb       # public API: PackageMetrics.analyze
 │   └── package_metrics/
-│       ├── cli.rb               # argument parsing and commands
-│       ├── parser/              # file reading and dependency extraction (Prism)
-│       ├── graph/               # package graph and namespace resolution
-│       ├── metrics/             # calculators: Ca, Ce, A, I, D
-│       └── report/              # serialization: HTML, JSON, CSV
-└── spec/
-    ├── factories/               # FactoryBot factories
-    ├── fixtures/                # example Ruby projects
-    └── package_metrics/         # specs by component
+│       ├── cli.rb               # argument parsing, options, exit codes
+│       ├── configuration.rb     # .package_metrics.yml and precedence
+│       ├── analysis.rb          # orchestration parser → graph → metrics → report
+│       ├── parser/              # file reading and Prism extraction
+│       ├── graph/               # registry, resolution, grouping, graph, Package
+│       ├── metrics/             # calculators: Ca, Ce, A, I, D, zone
+│       └── report/              # AnalysisResult, summary, JSON, CSV
+├── examples/simple_app/         # example project used end to end
+├── spec/
+│   ├── factories/               # FactoryBot factories
+│   ├── fixtures/                # scenario projects and golden files
+│   ├── integration/             # fixture, CLI, and configuration integration
+│   ├── benchmarks/              # on-demand performance benchmark
+│   └── package_metrics/         # specs by component
+├── Dockerfile
+└── docker-compose.yml
 ```
 
 ### Useful commands
 
 ```sh
-bundle exec rake spec       # run the suite
-bundle exec rubocop         # style analysis
+# Quality gates (Docker Compose — same image and commands as CI)
+docker compose run --rm app bundle exec rspec
+docker compose run --rm app bundle exec rubocop
+docker compose run --rm app bin/package-metrics analyze examples/simple_app/lib \
+  --format json --output -
+
+# Local equivalents
+bundle exec rake spec
+bundle exec rubocop
+bin/package-metrics analyze examples/simple_app/lib
+
+# Performance benchmark (on demand)
+bundle exec ruby spec/benchmarks/analysis_benchmark.rb
+
+# Packaging
 gem build package-metrics.gemspec
 ```
 
@@ -291,8 +398,10 @@ gem build package-metrics.gemspec
 1. Fork the project.
 2. Create a branch for your change (`git checkout -b feature/new-metric`).
 3. Add tests (fixtures and factories where applicable) and make sure
-   `bundle exec rspec` passes.
-4. Open a pull request describing the added behavior.
+   `bundle exec rspec` passes with no RuboCop offenses.
+4. Analyze `examples/simple_app/lib` and confirm the report still renders.
+5. Open a pull request describing the added behavior and which principle of the
+   project constitution it affects.
 
 ## License
 
