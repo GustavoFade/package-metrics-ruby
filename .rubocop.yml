@@ -58,6 +58,7 @@ RSpec/SpecFilePathFormat:
 RSpec/DescribeClass:
   Exclude:
     - "spec/integration/**/*"
+    - "spec/package_metrics/gemspec_spec.rb"
     - "spec/package_metrics/public_api_spec.rb"
 
 RSpec/Output:

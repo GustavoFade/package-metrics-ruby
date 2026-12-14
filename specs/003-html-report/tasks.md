@@ -34,13 +34,13 @@ Single Ruby gem project: `lib/package_metrics/`, `spec/`, `bin/`,
 
 **Purpose**: Make the gem ready to ship the template assets.
 
-- [ ] T001 [P] Add a failing spec `spec/package_metrics/gemspec_spec.rb` that
+- [X] T001 [P] Add a failing spec `spec/package_metrics/gemspec_spec.rb` that
   loads `package-metrics.gemspec` and asserts the packaged files list includes
   `lib/package_metrics/report/templates/report.html.erb`, `report.css`, and
   `report.js`; create the three template files as placeholders (their content
   arrives in T014, T015, and T027) so the packaged list is complete and US1 has
   the assets it needs
-- [ ] T002 Update `package-metrics.gemspec` `spec.files` to include
+- [X] T002 Update `package-metrics.gemspec` `spec.files` to include
   `lib/**/*.erb`, `lib/**/*.css`, and `lib/**/*.js` so T001 passes
 
 ---
@@ -51,19 +51,19 @@ Single Ruby gem project: `lib/package_metrics/`, `spec/`, `bin/`,
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 [P] Add a failing spec `spec/package_metrics/report/payload_spec.rb`
+- [X] T003 [P] Add a failing spec `spec/package_metrics/report/payload_spec.rb`
   asserting `Report::Payload.call(result)` returns the documented schema-1.0
   hash and matches the values produced by `Report::JsonExporter.call(result)`
-- [ ] T004 Extract `Report::Payload` into `lib/package_metrics/report/payload.rb`
+- [X] T004 Extract `Report::Payload` into `lib/package_metrics/report/payload.rb`
   from `lib/package_metrics/report/json_exporter.rb`, make the exporter delegate
   to it, and keep `spec/fixtures/expected/clean_layers.json` byte-identical at
   this step (the release version bump and golden regeneration happen in T036)
-- [ ] T005 [P] Add a failing spec
+- [X] T005 [P] Add a failing spec
   `spec/package_metrics/report/html/escaping_spec.rb` covering `&`, `<`, `>`,
   `"`, `'`, nil input, and script-safe JSON containing `</script>`, U+2028, and
   U+2029; assert the explicit `\u003c`, `\u003e`, `\u0026`, `\u2028`, and
   `\u2029` escapes and that parsing the embedded JSON yields the original payload
-- [ ] T006 Implement `Report::Html::Escaping` in
+- [X] T006 Implement `Report::Html::Escaping` in
   `lib/package_metrics/report/html/escaping.rb` with `escape` and `json_script`,
   using the explicit JSON escapes so decoded values are preserved
 

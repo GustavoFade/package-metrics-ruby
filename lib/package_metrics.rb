@@ -38,9 +38,11 @@ require "package_metrics/report/ranking"
 require "package_metrics/report/skipped_file"
 require "package_metrics/report/threshold_status"
 require "package_metrics/report/analysis_result"
+require "package_metrics/report/payload"
 require "package_metrics/report/summary"
 require "package_metrics/report/json_exporter"
 require "package_metrics/report/csv_exporter"
+require "package_metrics/report/html/escaping"
 
 require "package_metrics/analysis"
 
