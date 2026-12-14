@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "package_metrics"
+
+exit PackageMetrics::CLI.run(ARGV)

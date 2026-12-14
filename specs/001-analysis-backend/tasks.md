@@ -34,17 +34,17 @@ Single Ruby gem at the repository root: `lib/package_metrics/`, `bin/`, `spec/`,
 
 **Purpose**: Gem skeleton, tooling, Docker/CI environment, and the example project.
 
-- [ ] T001 Create gem metadata in `package-metrics.gemspec` (name `package-metrics`, version from `PackageMetrics::VERSION`, `required_ruby_version >= 3.1`, runtime dependency `prism ~> 1.0`, development dependencies rspec, factory_bot, rubocop, rubocop-rspec, rake, benchmark-ips, stackprof, executable `bin/package-metrics`, files list per plan.md)
-- [ ] T002 Create `Gemfile` referencing the gemspec and generate the pinned `Gemfile.lock` with `bundle install`
-- [ ] T003 [P] Create `Rakefile` with `spec` and `rubocop` tasks and a default task running both
-- [ ] T004 [P] Create `.rspec` (`--require spec_helper`, color, format) and `.rubocop.yml` (target Ruby 3.1+, `rubocop-rspec`, project exclusions for `examples/` and `spec/fixtures/`)
-- [ ] T005 [P] Create `lib/package_metrics/version.rb` (`VERSION = "0.1.0"`) and `lib/package_metrics.rb` requiring **only** `package_metrics/version` and defining the `PackageMetrics` module (`errors` is added in T012)
-- [ ] T006 Create executable `bin/package-metrics` (`#!/usr/bin/env ruby`, requires `package_metrics`, delegates to `PackageMetrics::CLI.run(ARGV)`, exits with its code)
-- [ ] T007 [P] Create the spec harness: `spec/spec_helper.rb` (requires `package_metrics`, loads `spec/support/**/*.rb` and `spec/factories/**/*.rb`, configures FactoryBot) and `spec/support/` helpers for fixture paths
-- [ ] T008 [P] Create `Dockerfile` (`ruby:3.3-slim`, `build-essential`, `BUNDLE_PATH=/usr/local/bundle`) and `docker-compose.yml` (`app` service mounting the repo, canonical commands per quickstart.md)
-- [ ] T009 [P] Create `.github/workflows/ci.yml` (GitHub Actions; adapt the file if the repository uses another provider) running in the **same** `ruby:3.3-slim` image: `bundle install`, `bundle exec rspec`, and `bundle exec rubocop`; the example-analysis step is added in T097 after US2 delivers `--format`
-- [ ] T010 [P] Create the example project `examples/simple_app/lib/simple_app/{core,billing,customers,web}.rb` with known dependencies and `examples/simple_app/.package_metrics.yml` matching contracts/configuration.md
-- [ ] T011 [P] Create `.gitignore` (exclude `tmp/`, `coverage/`, `*.gem`, `.bundle/`, `vendor/bundle/`, `.env*`, editor files) without ignoring `Gemfile.lock`
+- [X] T001 Create gem metadata in `package-metrics.gemspec` (name `package-metrics`, version from `PackageMetrics::VERSION`, `required_ruby_version >= 3.1`, runtime dependency `prism ~> 1.0`, development dependencies rspec, factory_bot, rubocop, rubocop-rspec, rake, benchmark-ips, stackprof, executable `bin/package-metrics`, files list per plan.md)
+- [X] T002 Create `Gemfile` referencing the gemspec and generate the pinned `Gemfile.lock` with `bundle install`
+- [X] T003 [P] Create `Rakefile` with `spec` and `rubocop` tasks and a default task running both
+- [X] T004 [P] Create `.rspec` (`--require spec_helper`, color, format) and `.rubocop.yml` (target Ruby 3.1+, `rubocop-rspec`, project exclusions for `examples/` and `spec/fixtures/`)
+- [X] T005 [P] Create `lib/package_metrics/version.rb` (`VERSION = "0.1.0"`) and `lib/package_metrics.rb` requiring **only** `package_metrics/version` and defining the `PackageMetrics` module (`errors` is added in T012)
+- [X] T006 Create executable `bin/package-metrics` (`#!/usr/bin/env ruby`, requires `package_metrics`, delegates to `PackageMetrics::CLI.run(ARGV)`, exits with its code)
+- [X] T007 [P] Create the spec harness: `spec/spec_helper.rb` (requires `package_metrics`, loads `spec/support/**/*.rb` and `spec/factories/**/*.rb`, configures FactoryBot) and `spec/support/` helpers for fixture paths
+- [X] T008 [P] Create `Dockerfile` (`ruby:3.3-slim`, `build-essential`, `BUNDLE_PATH=/usr/local/bundle`) and `docker-compose.yml` (`app` service mounting the repo, canonical commands per quickstart.md)
+- [X] T009 [P] Create `.github/workflows/ci.yml` (GitHub Actions; adapt the file if the repository uses another provider) running in the **same** `ruby:3.3-slim` image: `bundle install`, `bundle exec rspec`, and `bundle exec rubocop`; the example-analysis step is added in T097 after US2 delivers `--format`
+- [X] T010 [P] Create the example project `examples/simple_app/lib/simple_app/{core,billing,customers,web}.rb` with known dependencies and `examples/simple_app/.package_metrics.yml` matching contracts/configuration.md
+- [X] T011 [P] Create `.gitignore` (exclude `tmp/`, `coverage/`, `*.gem`, `.bundle/`, `vendor/bundle/`, `.env*`, editor files) without ignoring `Gemfile.lock`
 
 ---
 

@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      BUNDLE_PATH: /usr/local/bundle
+      LANG: C.UTF-8
+    tty: false
