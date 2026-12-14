@@ -84,4 +84,50 @@ RSpec.describe "HTML report end to end" do
     expect(stdout).to include("No packages were analyzed.")
     expect(stdout).to include("No files were skipped.")
   end
+
+  it "applies report.title and report.output with CLI precedence" do
+    Dir.mktmpdir do |dir|
+      FileUtils.cp_r(project_fixture("clean_layers").join("lib"), File.join(dir, "lib"))
+      File.write(File.join(dir, ".package_metrics.yml"), <<~YAML)
+        paths:
+          - lib
+        report:
+          title: From file
+          output: from_file.html
+      YAML
+
+      _stdout, _stderr, status = run_in(dir, "analyze", "--format", "html")
+      expect(status.exitstatus).to eq(0)
+      expect(File.read(File.join(dir, "from_file.html"))).to include("<title>From file</title>")
+
+      _stdout, _stderr, status = run_in(
+        dir, "analyze", "--format", "html",
+        "--report-title", "Override", "--output", "override.html"
+      )
+      expect(status.exitstatus).to eq(0)
+      expect(File.read(File.join(dir, "override.html"))).to include("<title>Override</title>")
+    end
+  end
+
+  it "escapes special characters and keeps the embedded payload decodable" do
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, "lib", "evil&<x>"))
+      File.write(File.join(dir, "lib", "evil&<x>", "thing.rb"),
+                 "module Thing\n  class A; end\nend\n")
+      File.write(File.join(dir, "lib", "broken<y>.rb"), "def broken <script>\n")
+
+      html, _stderr, status = run_in(
+        dir, "analyze", "lib", "--format", "html", "--output", "-", "--grouping", "file"
+      )
+
+      expect(status.exitstatus).to eq(0)
+      expect(html).to include("lib/evil&amp;&lt;x&gt;/thing.rb")
+      expect(html).not_to include("lib/evil&<x>")
+      decoded = embedded_payload(html)
+      expect(decoded["packages"].map { |package| package["name"] })
+        .to include("lib/evil&<x>/thing.rb")
+      expect(decoded["skipped_files"].map { |file| file["path"] })
+        .to include("lib/broken<y>.rb")
+    end
+  end
 end

@@ -118,6 +118,7 @@ Main options:
 | --- | --- |
 | `--format summary\|json\|csv\|html` | Output format (default: `summary`). |
 | `--output FILE` | Destination file; `-` writes to stdout. Default for exports: `tmp/package_metrics/report.<format>`. |
+| `--report-title TITLE` | Title of the HTML report (ignored by other formats). |
 | `--grouping namespace\|file\|class` | Metric aggregation level (default: `namespace`). |
 | `--exclude GLOB` | Adds an exclusion pattern (repeatable; additive to the file). |
 | `--config FILE` | Configuration file path (default: `.package_metrics.yml` when present). |
@@ -134,7 +135,7 @@ Exit codes:
 | --- | --- |
 | `0` | Success, including an empty scope (with a warning). |
 | `1` | `--fail-above-distance` active and at least one package exceeds it. |
-| `2` | Usage error, invalid configuration, nonexistent path, or unsupported format. |
+| `2` | Usage error, invalid configuration, nonexistent path, unsupported format, or a destination that cannot be written. |
 
 `Ca`, `Ce`, and `--threshold-distance` without `--fail-above-distance` never
 change the exit code. Skipped-file and empty-scope warnings go to `stderr`.
@@ -245,6 +246,34 @@ Inside the page:
   table, and skipped files are rendered in the markup, so they remain readable
   when JavaScript is unavailable; the details section then shows its guidance.
 
+### Report configuration
+
+The title and destination can also come from the configuration file:
+
+```yaml
+report:
+  title: "Architecture — My Project"
+  output: tmp/package_metrics/report.html
+```
+
+Precedence:
+
+| Setting | CLI | File | Default |
+| --- | --- | --- | --- |
+| Title | `--report-title` | `report.title` | `PackageMetrics — Architecture report: <paths>` |
+| Destination | `--output` | `report.output` | `tmp/package_metrics/report.html` |
+
+`--report-title` and the `report` section apply only to `--format html`. An empty
+title is an error (exit code `2`). Unknown keys inside `report` produce a warning
+and are ignored in the configuration file; a programmatic `config:` hash rejects
+`report` like any other unknown key.
+
+The generated scripts are ES5-compatible and the page targets the last two major
+versions of Chrome, Firefox, Safari, and Edge. If a destination cannot be written
+(permission error, invalid directory), the command prints
+`cannot write <path>: <reason>` on `stderr` and exits with code `2` without a
+stack trace, for every format.
+
 ## Configuration
 
 Create a `.package_metrics.yml` file at the project root (or pass `--config FILE`):
@@ -265,7 +294,7 @@ thresholds:
   afferent: 20        # warn when Ca > 20
   efferent: 20        # warn when Ce > 20
 
-report:               # reserved for the future frontend; ignored here
+report:               # used by --format html only
   title: "Architecture — My Project"
   output: tmp/package_metrics/report.html
 ```
@@ -275,9 +304,11 @@ package-metrics analyze --config .package_metrics.yml
 ```
 
 The file is read with `YAML.safe_load` (no permitted classes, no aliases).
-Unknown keys produce a warning on `stderr` and are ignored. Invalid YAML, an
-unknown grouping, a distance outside `[0, 1]`, or a negative `Ca`/`Ce`
-threshold exit with code `2`.
+Unknown keys produce a warning on `stderr` and are ignored; unknown keys inside
+`report` warn with `unknown report configuration key`. Invalid YAML, an unknown
+grouping, a distance outside `[0, 1]`, a negative `Ca`/`Ce` threshold, a
+non-mapping `report`, or an empty `report.title`/`report.output` exit with code
+`2`.
 
 **Precedence: CLI > configuration file > defaults.**
 
@@ -286,6 +317,8 @@ threshold exit with code `2`.
 - `--grouping` and threshold options replace the file's values.
 - `--fail-above-distance` prevails over `thresholds.distance` and enables the
   gate.
+- `--report-title` prevails over `report.title`; `--output` prevails over
+  `report.output`.
 
 Paths and exclusions are resolved from the working directory (not the config
 file's directory). Exclusions use `File.fnmatch` with
@@ -310,6 +343,11 @@ file's directory). Exclusions use `File.fnmatch` with
   namespace where they are defined.
 - A module that only contains other declarations acts as a namespace and is not
   counted as a type; modules with their own methods count as abstract types.
+- The HTML report is a single snapshot of one analysis run; historical trends
+  and multi-page reports are out of scope.
+- The report theme choice is stored per browser origin/device. When
+  `localStorage` is unavailable, blocked, or full, the toggle keeps working for
+  the session without persistence.
 
 ## Performance
 
@@ -325,23 +363,29 @@ bundle exec ruby spec/benchmarks/analysis_benchmark.rb
 ```
 
 It generates a synthetic 1,000-file project in a temporary directory and reports
-parser, graph/metrics, export, and end-to-end timings. Target (SC-006): 1,000
-Ruby files in under 60 seconds.
+parser, graph/metrics, export, HTML render, and end-to-end timings. Target
+(SC-006): 1,000 Ruby files in under 60 seconds.
 
 Baseline results for this delivery (Ruby 4.0.1, Linux x86_64/WSL2, single run of
 `benchmark-ips` with 1-second warmup and 3-second measurement per stage):
 
 | Stage (1,000 files) | Iterations/s | Time per iteration |
 | --- | ---: | ---: |
-| Parser (discovery + read + Prism parse + extraction) | 11.7 | 85.78 ms |
-| Graph (1,000 packages, 1,000 edges, derived couplings) | 287.6 | 3.48 ms |
-| Metrics (1,000 `Package` objects derived) | 543.6 | 1.84 ms |
-| Export (summary + JSON + CSV) | 61.9 | 16.14 ms |
-| **End to end** (`PackageMetrics.analyze`) | **7.9** | **126.77 ms** |
+| Parser (discovery + read + Prism parse + extraction) | 10.3 | 97.04 ms |
+| Graph (1,000 packages, 1,000 edges, derived couplings) | 256.1 | 3.90 ms |
+| Metrics (1,000 `Package` objects derived) | 505.4 | 1.98 ms |
+| Export (summary + JSON + CSV) | 65.6 | 15.23 ms |
+| HTML export (1,000 packages) | 26.7 | 37.42 ms |
+| **End to end** (`PackageMetrics.analyze`) | **7.9** | **126.29 ms** |
 
 The end-to-end analysis of 1,000 files is two orders of magnitude below the
 60-second target (SC-006). Parsing dominates the runtime; the graph, metrics,
 and export stages are proportional to the input.
+
+The HTML report for 1,000 packages renders in about 37 ms and is about 2.63 MB
+(2,631,403 bytes) of self-contained markup, styles, scripts, and embedded data.
+The browser-side target (interactive in under 2 seconds, SC-007) is validated
+manually with the quickstart, since the suite has no browser dependency.
 
 ## Development
 

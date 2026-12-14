@@ -49,6 +49,7 @@ module PackageMetrics
       return print_version if @version_requested
 
       configuration = effective_configuration(options)
+      options[:report_title] ||= configuration.report_title
       warn_configuration(configuration)
 
       if configuration.paths.empty?
@@ -56,7 +57,8 @@ module PackageMetrics
       end
 
       report_result(
-        PackageMetrics.analyze(configuration.paths, config: configuration), options
+        PackageMetrics.analyze(configuration.paths, config: configuration),
+        configuration, options
       )
     rescue OptionParser::ParseError, PackageMetrics::Error => e
       usage_error(e.message)
@@ -74,6 +76,7 @@ module PackageMetrics
         paths: [],
         format: :summary,
         output: nil,
+        report_title: nil,
         thresholds: {},
         fail_above_distance: nil,
         show_thresholds: false,
@@ -99,6 +102,9 @@ module PackageMetrics
       end
       parser.on("--output FILE", "Destination file; - writes to stdout") do |file|
         options[:output] = file
+      end
+      parser.on("--report-title TITLE", "Title of the HTML report") do |title|
+        options[:report_title] = validate_report_title(title)
       end
     end
 
@@ -157,6 +163,12 @@ module PackageMetrics
       value
     end
 
+    def validate_report_title(title)
+      raise ConfigurationError, "report title cannot be empty" if title.strip.empty?
+
+      title
+    end
+
     def parse_grouping(value)
       grouping = value.to_s.to_sym
       unless Configuration::GROUPINGS.include?(grouping)
@@ -201,20 +213,20 @@ module PackageMetrics
       thresholds
     end
 
-    def report_result(result, options)
+    def report_result(result, configuration, options)
       warn_skipped(result)
       empty_scope = result.overview.package_count.zero?
       return warn_empty_scope if empty_scope && options[:format] != :html
 
       @stderr.puts "no Ruby files found in scope" if empty_scope
-      write_main_output(result, options)
+      write_main_output(result, configuration, options)
       print_thresholds(result) if options[:show_thresholds]
       gate_exit(result, options)
     end
 
-    def write_main_output(result, options)
-      text = render(result, options[:format])
-      destination = destination_for(options)
+    def write_main_output(result, configuration, options)
+      text = render(result, options)
+      destination = destination_for(options, configuration)
 
       if destination.nil? || destination == "-"
         write_stdout(text)
@@ -223,20 +235,25 @@ module PackageMetrics
       end
     end
 
-    def render(result, format)
-      case format
+    def render(result, options)
+      case options[:format]
       when :json then Report::JsonExporter.call(result)
       when :csv then Report::CsvExporter.call(result)
-      when :html then Report::HtmlExporter.call(result)
+      when :html then Report::HtmlExporter.call(result, title: options[:report_title])
       else Report::Summary.call(result)
       end
     end
 
-    def destination_for(options)
+    def destination_for(options, configuration)
       return options[:output] if options[:output]
       return nil if options[:format] == :summary
+      return html_destination(configuration) if options[:format] == :html
 
       format(DEFAULT_OUTPUT, format: options[:format])
+    end
+
+    def html_destination(configuration)
+      configuration.report_output || format(DEFAULT_OUTPUT, format: :html)
     end
 
     def write_stdout(text)
@@ -248,6 +265,8 @@ module PackageMetrics
       directory = File.dirname(path)
       FileUtils.mkdir_p(directory) unless directory == "."
       File.write(path, text)
+    rescue SystemCallError => e
+      raise PackageMetrics::Error, "cannot write #{path}: #{e.message}"
     end
 
     def print_thresholds(result)
@@ -317,6 +336,7 @@ module PackageMetrics
         Options:
           --format FORMAT              summary (default), json, csv, or html
           --output FILE                Destination file; - writes to stdout
+          --report-title TITLE         Title of the HTML report
           --config FILE                Configuration file (default .package_metrics.yml)
           --grouping LEVEL             namespace (default), file, or class
           --exclude GLOB               Adds an exclusion pattern (repeatable)

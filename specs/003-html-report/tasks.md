@@ -198,15 +198,15 @@ match, and exit code 2 with a clean message for an unwritable destination.
 
 ### Tests for User Story 3 (write first, expect failure) ⚠️
 
-- [ ] T031 [P] [US3] Extend `spec/package_metrics/configuration_spec.rb` for
+- [X] T031 [P] [US3] Extend `spec/package_metrics/configuration_spec.rb` for
   `report.title`/`report.output` validation, unknown-key warnings in file mode,
   strict errors in hash mode (including rejecting `report` in a programmatic
   hash), and precedence data
-- [ ] T032 [P] [US3] Extend `spec/package_metrics/cli_spec.rb` for
+- [X] T032 [P] [US3] Extend `spec/package_metrics/cli_spec.rb` for
   `--report-title`, `report.title`/`report.output` precedence, and an unwritable
   destination producing `cannot write …` on `stderr` with exit 2 and no
   backtrace (cover the HTML destination and one non-HTML format)
-- [ ] T033 [P] [US3] Extend `spec/integration/cli_end_to_end_spec.rb` with the
+- [X] T033 [P] [US3] Extend `spec/integration/cli_end_to_end_spec.rb` with the
   HTML golden comparison, two-run determinism, and an absolute-path input
   reported as provided; extend `spec/integration/html_report_end_to_end_spec.rb`
   with config precedence, a special-character escaping corpus, and decoded
@@ -214,28 +214,28 @@ match, and exit code 2 with a clean message for an unwritable destination.
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Add the `report` section to
+- [X] T034 [US3] Add the `report` section to
   `lib/package_metrics/configuration.rb` (`title`, `output`, defaults, validation,
   file warnings, strict hash errors); keep `report` out of the programmatic hash
   allow-list so hash mode rejects it as an unknown key
-- [ ] T035 [US3] Update `lib/package_metrics/cli.rb` with `--report-title`,
+- [X] T035 [US3] Update `lib/package_metrics/cli.rb` with `--report-title`,
   title/destination precedence, and `SystemCallError` handling that reports
   `cannot write <path>: <reason>` and returns exit 2 for every format
-- [ ] T036 [US3] Decide and apply the release version (the new public API is
+- [X] T036 [US3] Decide and apply the release version (the new public API is
   documented `@since 0.2.0`): bump `PackageMetrics::VERSION`, regenerate
   `spec/fixtures/expected/clean_layers.json` so `tool_version` matches, then
   generate `spec/fixtures/expected/clean_layers.html` after the US2 markup is
   final, from `spec/fixtures/projects/clean_layers` (run before T041)
-- [ ] T037 [P] [US3] Update `examples/simple_app/.package_metrics.yml` so the
+- [X] T037 [P] [US3] Update `examples/simple_app/.package_metrics.yml` so the
   `report` comment reflects that the section is now effective
-- [ ] T038 [P] [US3] Add an `html_export` stage to
+- [X] T038 [P] [US3] Add an `html_export` stage to
   `spec/benchmarks/analysis_benchmark.rb` for 1,000 synthetic packages,
   measuring render time and output size
-- [ ] T039 [US3] Complete the `README.md` reference: `--report-title`,
+- [X] T039 [US3] Complete the `README.md` reference: `--report-title`,
   `report.title`/`report.output`, defaults, precedence, no-JS behavior, theme,
   browser support, static-server usage, write-failure behavior for every format,
   limitations, and the benchmark results table
-- [ ] T040 [US3] Update `.github/workflows/ci.yml` so the example step generates
+- [X] T040 [US3] Update `.github/workflows/ci.yml` so the example step generates
   the HTML report through Docker Compose
 
 **Checkpoint**: All three stories work; the report is configurable and CI-ready.

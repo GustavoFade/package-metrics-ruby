@@ -74,12 +74,56 @@ RSpec.describe PackageMetrics::Configuration do
       expect(config.warnings).to eq(["unknown configuration key: mystery"])
     end
 
-    it "ignores the reserved report key silently" do
-      path = write_config("paths:\n  - lib\nreport:\n  title: Demo\n")
+    it "loads the report title and output" do
+      path = write_config(<<~YAML)
+        paths:
+          - lib
+        report:
+          title: "  Demo report  "
+          output: tmp/package_metrics/report.html
+      YAML
 
       config = described_class.load_file(path)
 
+      expect(config.report_title).to eq("Demo report")
+      expect(config.report_output).to eq("tmp/package_metrics/report.html")
       expect(config.warnings).to be_empty
+    end
+
+    it "accepts a dash as the report output" do
+      path = write_config("paths:\n  - lib\nreport:\n  output: \"-\"\n")
+
+      expect(described_class.load_file(path).report_output).to eq("-")
+    end
+
+    it "raises when report is not a mapping" do
+      path = write_config("paths:\n  - lib\nreport: not-a-mapping\n")
+
+      expect { described_class.load_file(path) }
+        .to raise_error(PackageMetrics::ConfigurationError,
+                        "invalid configuration: report must be a mapping")
+    end
+
+    it "raises for an empty report title" do
+      path = write_config("paths:\n  - lib\nreport:\n  title: \"  \"\n")
+
+      expect { described_class.load_file(path) }
+        .to raise_error(PackageMetrics::ConfigurationError, "report title cannot be empty")
+    end
+
+    it "raises for a non-string report output" do
+      path = write_config("paths:\n  - lib\nreport:\n  output: 12\n")
+
+      expect { described_class.load_file(path) }
+        .to raise_error(PackageMetrics::ConfigurationError, "report output cannot be empty")
+    end
+
+    it "warns about unknown report keys" do
+      path = write_config("paths:\n  - lib\nreport:\n  mystery: true\n")
+
+      config = described_class.load_file(path)
+
+      expect(config.warnings).to eq(["unknown report configuration key: mystery"])
     end
   end
 
@@ -142,6 +186,11 @@ RSpec.describe PackageMetrics::Configuration do
         .to raise_error(PackageMetrics::ConfigurationError, /unknown configuration key: mystery/)
     end
 
+    it "rejects the report section in a programmatic hash" do
+      expect { described_class.from_hash(report: { title: "Demo" }) }
+        .to raise_error(PackageMetrics::ConfigurationError, /unknown configuration key: report/)
+    end
+
     it "accepts string keys" do
       config = described_class.from_hash("grouping" => "file")
 
@@ -179,6 +228,17 @@ RSpec.describe PackageMetrics::Configuration do
       )
 
       expect(merged.fail_above_distance).to eq(0.7)
+    end
+
+    it "carries the report title and output through overrides" do
+      base = described_class.new(
+        paths: ["lib"], report_title: "Base title", report_output: "base.html"
+      )
+
+      merged = base.with_overrides(paths: ["app"])
+
+      expect(merged.report_title).to eq("Base title")
+      expect(merged.report_output).to eq("base.html")
     end
   end
 end

@@ -12,7 +12,7 @@ thresholds:
   afferent: 20
   efferent: 20
 
-# Reserved for the future HTML frontend; accepted and ignored by this backend.
+# HTML report settings; --report-title and --output prevail over these values.
 report:
   title: "SimpleApp architecture"
   output: tmp/package_metrics/report.html

@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PackageMetrics — Architecture report: lib</title>
+  <style>
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --text: #1b1b1b;
+  --muted: #52525b;
+  --border: #d4d4d8;
+  --accent: #1d4ed8;
+  --accent-text: #ffffff;
+  --pain: #b91c1c;
+  --uselessness: #a16207;
+  --adequate: #15803d;
+  --ok: #15803d;
+  --exceeded: #b91c1c;
+  --not-configured: #52525b;
+}
+
+[data-theme="dark"] {
+  --bg: #131316;
+  --surface: #1c1c21;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --border: #3f3f46;
+  --accent: #93c5fd;
+  --accent-text: #0b1020;
+  --pain: #fca5a5;
+  --uselessness: #fcd34d;
+  --adequate: #86efac;
+  --ok: #86efac;
+  --exceeded: #fca5a5;
+  --not-configured: #d4d4d8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.report-header {
+  padding: 1.5rem 1rem 0.5rem;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.report-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+.report-scope {
+  margin: 0;
+  color: var(--muted);
+}
+
+#theme-toggle {
+  margin-top: 0.75rem;
+  font: inherit;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-top: 0;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.stat {
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+}
+
+.stat dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.stat dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.legend-count {
+  font-weight: 700;
+}
+
+.metadata-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.375rem 1rem;
+  margin: 0;
+}
+
+.metadata-row {
+  display: contents;
+}
+
+.metadata-list dt {
+  color: var(--muted);
+}
+
+.metadata-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ranking {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.ranking-item {
+  margin-bottom: 0.375rem;
+}
+
+.ranking-metric {
+  margin-left: 0.75rem;
+  color: var(--muted);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.controls label {
+  font-weight: 600;
+}
+
+.controls input,
+.controls select {
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.visible-count {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sort-button {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+th[aria-sort="ascending"] .sort-button::after {
+  content: " ▲";
+}
+
+th[aria-sort="descending"] .sort-button::after {
+  content: " ▼";
+}
+
+.scatter-plot {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  margin: 0 auto 1rem;
+}
+
+.scatter-plot .axis {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.scatter-plot .tick,
+.scatter-plot .axis-label {
+  fill: var(--muted);
+  font-size: 13px;
+}
+
+.scatter-plot .main-sequence {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.scatter-plot .zone-boundary {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.plot-zone-pain polygon {
+  fill: var(--pain);
+  fill-opacity: 0.16;
+}
+
+.plot-zone-uselessness polygon {
+  fill: var(--uselessness);
+  fill-opacity: 0.16;
+}
+
+.chart-point {
+  cursor: pointer;
+}
+
+.chart-point circle,
+.chart-point polygon,
+.chart-point rect {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.chart-point:focus-visible circle,
+.chart-point:focus-visible polygon,
+.chart-point:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.diagram-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.details-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.375rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.details-list dt {
+  color: var(--muted);
+}
+
+.details-list dd {
+  margin: 0;
+}
+
+.details-statuses {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.details-related h4 {
+  margin: 0 0 0.25rem;
+}
+
+.package-anchor {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+#details-heading:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 48rem;
+}
+
+caption {
+  text-align: left;
+  color: var(--muted);
+  padding: 0.25rem 0 0.5rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.package-name {
+  overflow-wrap: anywhere;
+}
+
+.package-select {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.zone-symbol,
+.badge-symbol {
+  font-weight: 700;
+}
+
+.zone-pain {
+  color: var(--pain);
+}
+
+.zone-uselessness {
+  color: var(--uselessness);
+}
+
+.zone-adequate {
+  color: var(--adequate);
+}
+
+.status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.status-ok {
+  color: var(--ok);
+}
+
+.status-exceeded {
+  color: var(--exceeded);
+}
+
+.status-not_configured {
+  color: var(--not-configured);
+}
+
+.distance-exceeded td {
+  background: color-mix(in srgb, var(--exceeded) 8%, transparent);
+}
+
+.guidance,
+.placeholder {
+  color: var(--muted);
+}
+
+@media (max-width: 40rem) {
+  .metadata-list {
+    grid-template-columns: 1fr;
+  }
+
+  .metadata-row {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .ranking-metric {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+  </style>
+  <script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("package_metrics.theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) {
+      /* storage unavailable: the page stays in the light theme */
+    }
+  }());
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="report-header">
+    <h1>PackageMetrics — Architecture report: lib</h1>
+    <p class="report-scope">lib · grouping: namespace</p>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+  </header>
+  <main id="main">
+    <section id="overview" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Overview</h2>
+      <dl class="stat-grid">
+        <div class="stat">
+          <dt>Packages analyzed</dt>
+          <dd id="overview-packages">4</dd>
+        </div>
+        <div class="stat">
+          <dt>Average distance</dt>
+          <dd id="overview-average-distance">0.2500</dd>
+        </div>
+        <div class="stat">
+          <dt>Above distance threshold</dt>
+          <dd id="overview-above-threshold">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Skipped files</dt>
+          <dd id="overview-skipped">0</dd>
+        </div>
+      </dl>
+      <ul id="zone-counts" class="legend">
+                <li class="legend-item zone-pain">
+          <span class="zone-symbol" aria-hidden="true">▲</span>
+          <span class="legend-label">Pain</span>
+          <span class="legend-count">0</span>
+        </li>
+                <li class="legend-item zone-uselessness">
+          <span class="zone-symbol" aria-hidden="true">■</span>
+          <span class="legend-label">Uselessness</span>
+          <span class="legend-count">0</span>
+        </li>
+                <li class="legend-item zone-adequate">
+          <span class="zone-symbol" aria-hidden="true">●</span>
+          <span class="legend-label">Adequate</span>
+          <span class="legend-count">4</span>
+        </li>
+              </ul>
+    </section>
+
+    <section id="analysis-metadata" aria-labelledby="metadata-heading">
+      <h2 id="metadata-heading">Analysis metadata</h2>
+      <dl class="metadata-list">
+                <div class="metadata-row">
+          <dt>Analyzed paths</dt>
+          <dd>lib</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Grouping</dt>
+          <dd>namespace</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Excluded paths</dt>
+          <dd>none</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Distance threshold</dt>
+          <dd>not configured</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Afferent threshold (Ca)</dt>
+          <dd>not configured</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Efferent threshold (Ce)</dt>
+          <dd>not configured</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Distance gate</dt>
+          <dd>not set</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Tool version</dt>
+          <dd>0.2.0</dd>
+        </div>
+                <div class="metadata-row">
+          <dt>Data schema</dt>
+          <dd>1.0</dd>
+        </div>
+              </dl>
+    </section>
+
+    <section id="ranking" aria-labelledby="ranking-heading">
+      <h2 id="ranking-heading">Issue ranking</h2>
+            <ol class="ranking">
+                <li class="ranking-item">
+          <a class="ranking-link" href="#pkg-0001">CleanLayers::Application</a>
+          <span class="ranking-metric">D <strong>0.5000</strong></span>
+          <span class="ranking-metric">Ca <strong>1</strong></span>
+          <span class="ranking-metric">Ce <strong>1</strong></span>
+        </li>
+                <li class="ranking-item">
+          <a class="ranking-link" href="#pkg-0002">CleanLayers::Domain</a>
+          <span class="ranking-metric">D <strong>0.5000</strong></span>
+          <span class="ranking-metric">Ca <strong>2</strong></span>
+          <span class="ranking-metric">Ce <strong>0</strong></span>
+        </li>
+                <li class="ranking-item">
+          <a class="ranking-link" href="#pkg-0003">CleanLayers::Infrastructure</a>
+          <span class="ranking-metric">D <strong>0.0000</strong></span>
+          <span class="ranking-metric">Ca <strong>0</strong></span>
+          <span class="ranking-metric">Ce <strong>1</strong></span>
+        </li>
+                <li class="ranking-item">
+          <a class="ranking-link" href="#pkg-0004">CleanLayers::Presentation</a>
+          <span class="ranking-metric">D <strong>0.0000</strong></span>
+          <span class="ranking-metric">Ca <strong>0</strong></span>
+          <span class="ranking-metric">Ce <strong>1</strong></span>
+        </li>
+              </ol>
+          </section>
+
+    <section id="main-sequence" aria-labelledby="diagram-heading">
+      <h2 id="diagram-heading">Main sequence (A × I)</h2>
+<svg id="scatter-plot" class="scatter-plot" role="img" aria-labelledby="scatter-title" aria-describedby="scatter-desc" viewBox="0 0 640 640">
+<title id="scatter-title">A × I main sequence</title>
+<desc id="scatter-desc">Packages plotted by instability on the horizontal axis and abstractness on the vertical axis. The solid line is the main sequence A + I = 1. Dashed lines bound the zone of pain (A + I ≤ 0.3) and the zone of uselessness (A + I ≥ 1.7).</desc>
+<g class="plot-zone plot-zone-pain"><polygon points="80.00,560.00 236.00,560.00 80.00,404.00" /></g>
+<g class="plot-zone plot-zone-uselessness"><polygon points="600.00,40.00 444.00,40.00 600.00,196.00" /></g>
+<line class="axis" x1="80.00" y1="560.00" x2="600.00" y2="560.00" />
+<line class="axis" x1="80.00" y1="560.00" x2="80.00" y2="40.00" />
+<text class="tick" x="80.00" y="580">0.0</text>
+<text class="tick" x="72" y="560.00" text-anchor="end">0.0</text>
+<text class="tick" x="340.00" y="580">0.5</text>
+<text class="tick" x="72" y="300.00" text-anchor="end">0.5</text>
+<text class="tick" x="600.00" y="580">1.0</text>
+<text class="tick" x="72" y="40.00" text-anchor="end">1.0</text>
+<text class="axis-label" x="340.0" y="620" text-anchor="middle">I (Instability)</text>
+<text class="axis-label" x="24" y="300" text-anchor="middle" transform="rotate(-90 24 300)">A (Abstractness)</text>
+<line class="main-sequence" x1="80.00" y1="40.00" x2="600.00" y2="560.00" />
+<line class="zone-boundary" x1="80.00" y1="404.00" x2="236.00" y2="560.00" stroke-dasharray="6 4" />
+<line class="zone-boundary" x1="444.00" y1="40.00" x2="600.00" y2="196.00" stroke-dasharray="6 4" />
+<a class="chart-point zone-adequate" href="#pkg-0001" data-package="pkg-0001"><title>CleanLayers::Application — A 0.0000, I 0.5000, D 0.5000, Ca 1, Ce 1, Adequate</title><circle cx="340.00" cy="560.00" r="5" /></a>
+<a class="chart-point zone-adequate" href="#pkg-0002" data-package="pkg-0002"><title>CleanLayers::Domain — A 0.5000, I 0.0000, D 0.5000, Ca 2, Ce 0, Adequate</title><circle cx="80.00" cy="300.00" r="5" /></a>
+<a class="chart-point zone-adequate" href="#pkg-0003" data-package="pkg-0003"><title>CleanLayers::Infrastructure — A 0.0000, I 1.0000, D 0.0000, Ca 0, Ce 1, Adequate</title><circle cx="600.00" cy="560.00" r="5" /></a>
+<a class="chart-point zone-adequate" href="#pkg-0004" data-package="pkg-0004"><title>CleanLayers::Presentation — A 0.0000, I 1.0000, D 0.0000, Ca 0, Ce 1, Adequate</title><circle cx="600.00" cy="560.00" r="5" /></a>
+</svg>
+      <ul class="diagram-legend" aria-label="Zone legend">
+                <li class="legend-item zone-pain">
+          <span class="zone-symbol" aria-hidden="true">▲</span>
+          <span class="legend-label">Pain</span>
+          <span class="legend-count">0</span>
+        </li>
+                <li class="legend-item zone-uselessness">
+          <span class="zone-symbol" aria-hidden="true">■</span>
+          <span class="legend-label">Uselessness</span>
+          <span class="legend-count">0</span>
+        </li>
+                <li class="legend-item zone-adequate">
+          <span class="zone-symbol" aria-hidden="true">●</span>
+          <span class="legend-label">Adequate</span>
+          <span class="legend-count">4</span>
+        </li>
+              </ul>
+    </section>
+
+    <section id="packages" aria-labelledby="packages-heading">
+      <h2 id="packages-heading">Packages</h2>
+      <div class="controls">
+        <label for="package-filter">Filter by package name</label>
+        <input id="package-filter" type="search" autocomplete="off">
+        <label for="zone-filter">Filter by zone</label>
+        <select id="zone-filter">
+          <option value="all">All zones</option>
+          <option value="pain">Pain</option>
+          <option value="uselessness">Uselessness</option>
+          <option value="adequate">Adequate</option>
+        </select>
+        <p id="visible-count" class="visible-count" role="status" aria-live="polite"></p>
+      </div>
+      <div class="table-scroll">
+        <table class="metrics-table">
+          <caption>Metrics for every analyzed package</caption>
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="ascending"><button type="button" class="sort-button" data-sort="name">Package</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="types">Types</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="abstract-types">Abstract</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="ca">Ca</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="ce">Ce</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="a">A</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="i">I</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="d">D</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="zone">Zone</button></th>
+              <th scope="col">Threshold status</th>
+            </tr>
+          </thead>
+          <tbody>
+                                    <tr id="pkg-0001" class="package-row"
+                data-name="CleanLayers::Application"
+                data-types="1"
+                data-abstract-types="0"
+                data-ca="1"
+                data-ce="1"
+                data-a="0.00"
+                data-i="0.50"
+                data-d="0.50"
+                data-zone="adequate"
+                data-distance-exceeded="false">
+              <td class="package-name">
+                <button type="button" class="package-select" data-package="pkg-0001">CleanLayers::Application</button>
+              </td>
+              <td>1</td>
+              <td>0</td>
+              <td>1</td>
+              <td>1</td>
+              <td>0.00</td>
+              <td>0.50</td>
+              <td>0.50</td>
+              <td><span class="zone zone-adequate"><span aria-hidden="true">●</span> Adequate</span></td>
+              <td class="status-badges">
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">D</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ca</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ce</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                              </td>
+            </tr>
+                        <tr id="pkg-0002" class="package-row"
+                data-name="CleanLayers::Domain"
+                data-types="2"
+                data-abstract-types="1"
+                data-ca="2"
+                data-ce="0"
+                data-a="0.50"
+                data-i="0.00"
+                data-d="0.50"
+                data-zone="adequate"
+                data-distance-exceeded="false">
+              <td class="package-name">
+                <button type="button" class="package-select" data-package="pkg-0002">CleanLayers::Domain</button>
+              </td>
+              <td>2</td>
+              <td>1</td>
+              <td>2</td>
+              <td>0</td>
+              <td>0.50</td>
+              <td>0.00</td>
+              <td>0.50</td>
+              <td><span class="zone zone-adequate"><span aria-hidden="true">●</span> Adequate</span></td>
+              <td class="status-badges">
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">D</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ca</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ce</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                              </td>
+            </tr>
+                        <tr id="pkg-0003" class="package-row"
+                data-name="CleanLayers::Infrastructure"
+                data-types="1"
+                data-abstract-types="0"
+                data-ca="0"
+                data-ce="1"
+                data-a="0.00"
+                data-i="1.00"
+                data-d="0.00"
+                data-zone="adequate"
+                data-distance-exceeded="false">
+              <td class="package-name">
+                <button type="button" class="package-select" data-package="pkg-0003">CleanLayers::Infrastructure</button>
+              </td>
+              <td>1</td>
+              <td>0</td>
+              <td>0</td>
+              <td>1</td>
+              <td>0.00</td>
+              <td>1.00</td>
+              <td>0.00</td>
+              <td><span class="zone zone-adequate"><span aria-hidden="true">●</span> Adequate</span></td>
+              <td class="status-badges">
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">D</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ca</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ce</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                              </td>
+            </tr>
+                        <tr id="pkg-0004" class="package-row"
+                data-name="CleanLayers::Presentation"
+                data-types="1"
+                data-abstract-types="0"
+                data-ca="0"
+                data-ce="1"
+                data-a="0.00"
+                data-i="1.00"
+                data-d="0.00"
+                data-zone="adequate"
+                data-distance-exceeded="false">
+              <td class="package-name">
+                <button type="button" class="package-select" data-package="pkg-0004">CleanLayers::Presentation</button>
+              </td>
+              <td>1</td>
+              <td>0</td>
+              <td>0</td>
+              <td>1</td>
+              <td>0.00</td>
+              <td>1.00</td>
+              <td>0.00</td>
+              <td><span class="zone zone-adequate"><span aria-hidden="true">●</span> Adequate</span></td>
+              <td class="status-badges">
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">D</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ca</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                                <span class="badge status-not_configured">
+                  <span class="badge-metric">Ce</span>
+                  <span class="badge-symbol" aria-hidden="true">–</span>
+                  <span class="badge-label">Not configured</span>
+                </span>
+                              </td>
+            </tr>
+                                  </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="package-details" aria-labelledby="details-heading" aria-live="polite">
+      <h2 id="details-heading" tabindex="-1">Package details</h2>
+      <div id="package-details-content">
+        <p class="guidance">Select a package to view its dependencies and dependents.</p>
+      </div>
+    </section>
+
+    <section id="skipped-files" aria-labelledby="skipped-heading">
+      <h2 id="skipped-heading">Skipped files</h2>
+            <p id="skipped-empty">No files were skipped.</p>
+          </section>
+  </main>
+  <script id="package-metrics-data" type="application/json">{"schema_version":"1.0","tool_version":"0.2.0","analysis":{"paths":["lib"],"grouping":"namespace","excludes":[],"thresholds":{"distance":null,"afferent":null,"efferent":null},"fail_above_distance":null},"overview":{"package_count":4,"average_distance":0.25,"packages_above_distance":0,"skipped_file_count":0,"zone_counts":{"pain":0,"uselessness":0,"adequate":4}},"packages":[{"name":"CleanLayers::Application","type_count":1,"abstract_type_count":0,"afferent_coupling":1,"efferent_coupling":1,"abstractness":0.0,"instability":0.5,"distance":0.5,"zone":"adequate","dependencies":["CleanLayers::Domain"],"dependents":["CleanLayers::Presentation"]},{"name":"CleanLayers::Domain","type_count":2,"abstract_type_count":1,"afferent_coupling":2,"efferent_coupling":0,"abstractness":0.5,"instability":0.0,"distance":0.5,"zone":"adequate","dependencies":[],"dependents":["CleanLayers::Application","CleanLayers::Infrastructure"]},{"name":"CleanLayers::Infrastructure","type_count":1,"abstract_type_count":0,"afferent_coupling":0,"efferent_coupling":1,"abstractness":0.0,"instability":1.0,"distance":0.0,"zone":"adequate","dependencies":["CleanLayers::Domain"],"dependents":[]},{"name":"CleanLayers::Presentation","type_count":1,"abstract_type_count":0,"afferent_coupling":0,"efferent_coupling":1,"abstractness":0.0,"instability":1.0,"distance":0.0,"zone":"adequate","dependencies":["CleanLayers::Application"],"dependents":[]}],"ranking":["CleanLayers::Application","CleanLayers::Domain","CleanLayers::Infrastructure","CleanLayers::Presentation"],"skipped_files":[],"threshold_statuses":[{"package":"CleanLayers::Application","metric":"distance","limit":null,"value":0.5,"status":"not_configured"},{"package":"CleanLayers::Application","metric":"afferent","limit":null,"value":1,"status":"not_configured"},{"package":"CleanLayers::Application","metric":"efferent","limit":null,"value":1,"status":"not_configured"},{"package":"CleanLayers::Domain","metric":"distance","limit":null,"value":0.5,"status":"not_configured"},{"package":"CleanLayers::Domain","metric":"afferent","limit":null,"value":2,"status":"not_configured"},{"package":"CleanLayers::Domain","metric":"efferent","limit":null,"value":0,"status":"not_configured"},{"package":"CleanLayers::Infrastructure","metric":"distance","limit":null,"value":0.0,"status":"not_configured"},{"package":"CleanLayers::Infrastructure","metric":"afferent","limit":null,"value":0,"status":"not_configured"},{"package":"CleanLayers::Infrastructure","metric":"efferent","limit":null,"value":1,"status":"not_configured"},{"package":"CleanLayers::Presentation","metric":"distance","limit":null,"value":0.0,"status":"not_configured"},{"package":"CleanLayers::Presentation","metric":"afferent","limit":null,"value":0,"status":"not_configured"},{"package":"CleanLayers::Presentation","metric":"efferent","limit":null,"value":1,"status":"not_configured"}]}</script>
+  <script>
+/* Embedded enhancements for the PackageMetrics HTML report.
+   Plain ES5 in an IIFE: sorting, filtering, package selection, and theme. */
+(function () {
+  "use strict";
+
+  var THEME_KEY = "package_metrics.theme";
+  var root = document.documentElement;
+  var table = document.querySelector(".metrics-table");
+  var tbody = table ? table.tBodies[0] : null;
+  var dataNode = document.getElementById("package-metrics-data");
+  var payload = null;
+
+  try {
+    payload = JSON.parse(dataNode.textContent);
+  } catch (error) {
+    payload = null;
+  }
+
+  var zoneMeta = {
+    pain: { label: "Pain", symbol: "▲" },
+    uselessness: { label: "Uselessness", symbol: "■" },
+    adequate: { label: "Adequate", symbol: "●" }
+  };
+  var statusMeta = {
+    ok: { label: "OK", symbol: "✓" },
+    exceeded: { label: "Exceeded", symbol: "✗" },
+    not_configured: { label: "Not configured", symbol: "–" }
+  };
+  var metricMeta = { distance: "D", afferent: "Ca", efferent: "Ce" };
+  var numericKeys = {
+    types: true,
+    "abstract-types": true,
+    ca: true,
+    ce: true,
+    a: true,
+    i: true,
+    d: true
+  };
+
+  var packageRows = tbody
+    ? Array.prototype.slice.call(tbody.rows).filter(function (row) {
+        return row.id.indexOf("pkg-") === 0;
+      })
+    : [];
+  var nameToId = {};
+  var idToName = {};
+  packageRows.forEach(function (row) {
+    var name = row.getAttribute("data-name");
+    nameToId[name] = row.id;
+    idToName[row.id] = name;
+  });
+
+  var packagesByName = {};
+  var statusByKey = {};
+  if (payload) {
+    payload.packages.forEach(function (pkg) {
+      packagesByName[pkg.name] = pkg;
+    });
+    payload.threshold_statuses.forEach(function (status) {
+      statusByKey[status.package + "|" + status.metric] = status.status;
+    });
+  }
+
+  function closest(node, selector) {
+    while (node && node !== document) {
+      if (node.nodeType === 1 && node.matches && node.matches(selector)) {
+        return node;
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function clear(node) {
+    while (node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
+  }
+
+  function appendText(parent, tag, text, className) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  }
+
+  function fixed(value, digits) {
+    return Number(value).toFixed(digits);
+  }
+
+  /* Sorting: rows reorder on data-* values; a new column starts ascending. */
+  var sortState = { key: "name", direction: 1 };
+
+  function sortRows() {
+    if (!tbody) {
+      return;
+    }
+    packageRows.sort(function (left, right) {
+      var a = left.getAttribute("data-" + sortState.key) || "";
+      var b = right.getAttribute("data-" + sortState.key) || "";
+      var result = numericKeys[sortState.key]
+        ? parseFloat(a) - parseFloat(b)
+        : a.localeCompare(b);
+      return result * sortState.direction;
+    });
+    packageRows.forEach(function (row) {
+      tbody.appendChild(row);
+    });
+  }
+
+  function updateSortHeaders() {
+    var buttons = document.querySelectorAll(".sort-button");
+    Array.prototype.forEach.call(buttons, function (button) {
+      var header = button.parentNode;
+      var active = button.getAttribute("data-sort") === sortState.key;
+      if (active) {
+        header.setAttribute("aria-sort", sortState.direction === 1 ? "ascending" : "descending");
+      } else {
+        header.setAttribute("aria-sort", "none");
+      }
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".sort-button"), function (button) {
+    button.addEventListener("click", function () {
+      var key = button.getAttribute("data-sort");
+      if (key === sortState.key) {
+        sortState.direction = -sortState.direction;
+      } else {
+        sortState.key = key;
+        sortState.direction = 1;
+      }
+      sortRows();
+      updateSortHeaders();
+    });
+  });
+
+  /* Filtering: case-insensitive substring on the name plus an exact zone. */
+  var nameFilter = document.getElementById("package-filter");
+  var zoneFilter = document.getElementById("zone-filter");
+  var visibleCount = document.getElementById("visible-count");
+
+  function applyFilters() {
+    var query = nameFilter ? nameFilter.value.toLowerCase() : "";
+    var zone = zoneFilter ? zoneFilter.value : "all";
+    var visible = 0;
+
+    packageRows.forEach(function (row) {
+      var matchesName = (row.getAttribute("data-name") || "").toLowerCase().indexOf(query) !== -1;
+      var matchesZone = zone === "all" || row.getAttribute("data-zone") === zone;
+      var show = matchesName && matchesZone;
+      row.hidden = !show;
+      if (show) {
+        visible += 1;
+      }
+    });
+    if (visibleCount) {
+      visibleCount.textContent = visible + " of " + packageRows.length + " packages visible";
+    }
+  }
+
+  if (nameFilter) {
+    nameFilter.addEventListener("input", applyFilters);
+  }
+  if (zoneFilter) {
+    zoneFilter.addEventListener("change", applyFilters);
+  }
+  applyFilters();
+
+  /* Details: one region updated on selection, built with DOM text APIs only. */
+  var detailsContent = document.getElementById("package-details-content");
+  var detailsHeading = document.getElementById("details-heading");
+  var guidanceText = "Select a package to view its dependencies and dependents.";
+
+  function renderGuidance() {
+    if (!detailsContent) {
+      return;
+    }
+    clear(detailsContent);
+    appendText(detailsContent, "p", guidanceText, "guidance");
+  }
+
+  function appendDefinition(list, label, value) {
+    appendText(list, "dt", label);
+    appendText(list, "dd", value);
+  }
+
+  function appendLinks(title, names) {
+    var section = document.createElement("section");
+    section.className = "details-related";
+    appendText(section, "h4", title);
+
+    if (!names || names.length === 0) {
+      appendText(section, "p", "None");
+      detailsContent.appendChild(section);
+      return;
+    }
+
+    var list = document.createElement("ul");
+    names.forEach(function (name) {
+      var item = document.createElement("li");
+      var target = nameToId[name];
+      if (target) {
+        var link = document.createElement("a");
+        link.href = "#" + target;
+        link.textContent = name;
+        item.appendChild(link);
+      } else {
+        item.textContent = name;
+      }
+      list.appendChild(item);
+    });
+    section.appendChild(list);
+    detailsContent.appendChild(section);
+  }
+
+  function renderDetails(id) {
+    var name = idToName[id];
+    var pkg = name ? packagesByName[name] : null;
+    if (!detailsContent) {
+      return;
+    }
+    if (!pkg) {
+      renderGuidance();
+      return;
+    }
+
+    clear(detailsContent);
+    appendText(detailsContent, "h3", pkg.name, "package-title");
+    appendText(detailsContent, "p", "#" + id, "package-anchor");
+
+    var list = document.createElement("dl");
+    list.className = "details-list";
+    appendDefinition(list, "Types", String(pkg.type_count));
+    appendDefinition(list, "Abstract types", String(pkg.abstract_type_count));
+    appendDefinition(list, "Ca (afferent coupling)", String(pkg.afferent_coupling));
+    appendDefinition(list, "Ce (efferent coupling)", String(pkg.efferent_coupling));
+    appendDefinition(list, "A (abstractness)", fixed(pkg.abstractness, 4));
+    appendDefinition(list, "I (instability)", fixed(pkg.instability, 4));
+    appendDefinition(list, "D (distance)", fixed(pkg.distance, 4));
+    var zone = zoneMeta[pkg.zone] || zoneMeta.adequate;
+    appendDefinition(list, "Zone", zone.symbol + " " + zone.label);
+    detailsContent.appendChild(list);
+
+    var statuses = document.createElement("ul");
+    statuses.className = "details-statuses";
+    ["distance", "afferent", "efferent"].forEach(function (metric) {
+      var status = statusByKey[pkg.name + "|" + metric] || "not_configured";
+      var meta = statusMeta[status];
+      appendText(
+        statuses,
+        "li",
+        metricMeta[metric] + ": " + meta.label + " " + meta.symbol,
+        "status-" + status
+      );
+    });
+    detailsContent.appendChild(statuses);
+
+    appendLinks("Dependencies", pkg.dependencies);
+    appendLinks("Dependents", pkg.dependents);
+
+    var back = document.createElement("p");
+    var backLink = document.createElement("a");
+    backLink.href = "#" + id;
+    backLink.textContent = "Back to the table row";
+    back.appendChild(backLink);
+    detailsContent.appendChild(back);
+
+    if (detailsHeading) {
+      detailsHeading.focus();
+    }
+  }
+
+  function setFragment(id) {
+    try {
+      window.history.replaceState(null, "", "#" + id);
+    } catch (error) {
+      window.location.hash = id;
+    }
+  }
+
+  function select(id) {
+    if (idToName[id]) {
+      setFragment(id);
+      renderDetails(id);
+    } else {
+      renderGuidance();
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    var trigger = closest(event.target, "[data-package]");
+    if (trigger) {
+      event.preventDefault();
+      select(trigger.getAttribute("data-package"));
+      return;
+    }
+    var link = closest(event.target, 'a[href^="#pkg-"]');
+    if (link) {
+      event.preventDefault();
+      select(link.getAttribute("href").slice(1));
+    }
+  });
+
+  function selectedFromHash() {
+    var hash = window.location.hash || "";
+    return hash.indexOf("#pkg-") === 0 ? hash.slice(1) : null;
+  }
+
+  window.addEventListener("hashchange", function () {
+    var id = selectedFromHash();
+    if (id && idToName[id]) {
+      renderDetails(id);
+    } else {
+      renderGuidance();
+    }
+  });
+
+  /* Theme: manual toggle, stored choice validated, storage failures ignored. */
+  var toggle = document.getElementById("theme-toggle");
+
+  function currentTheme() {
+    return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+
+  function applyTheme(theme) {
+    if (theme === "dark") {
+      root.setAttribute("data-theme", "dark");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      toggle.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    }
+  }
+
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try {
+        window.localStorage.setItem(THEME_KEY, next);
+      } catch (error) {
+        /* storage unavailable, blocked, or full: session-only toggle */
+      }
+    });
+  }
+  applyTheme(currentTheme());
+
+  var initial = selectedFromHash();
+  if (initial && idToName[initial]) {
+    renderDetails(initial);
+  } else {
+    renderGuidance();
+  }
+}());
+
+  </script>
+</body>
+</html>

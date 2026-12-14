@@ -116,6 +116,32 @@ RSpec.describe PackageMetrics::CLI do
         .to include("No packages were analyzed.")
     end
 
+    it "accepts --report-title for the HTML report" do
+      run(["analyze", lib_path, "--format", "html", "--output", "-",
+           "--report-title", "Custom title"])
+
+      expect(stdout.string).to include("<title>Custom title</title>")
+    end
+
+    it "rejects an empty --report-title" do
+      exit_code = run(["analyze", lib_path, "--format", "html", "--output", "-",
+                       "--report-title", ""])
+
+      expect(exit_code).to eq(2)
+      expect(stderr.string).to include("report title cannot be empty")
+    end
+
+    it "reports an unwritable destination cleanly for every format" do
+      File.write("blocker", "not a directory")
+      destination = File.join(Dir.pwd, "blocker", "report.html")
+
+      expect(run(["analyze", lib_path, "--format", "html", "--output", destination])).to eq(2)
+      expect(run(["analyze", lib_path, "--format", "json", "--output", destination])).to eq(2)
+
+      expect(stderr.string.scan("cannot write #{destination}").length).to eq(2)
+      expect(stderr.string).not_to include("from ")
+    end
+
     it "rejects an unknown format" do
       expect(run(["analyze", lib_path, "--format", "xml"])).to eq(2)
       expect(stderr.string).to include("unsupported format")
@@ -241,6 +267,30 @@ RSpec.describe PackageMetrics::CLI do
     it "rejects an unknown grouping level" do
       expect(run(["analyze", "lib", "--grouping", "galaxy"])).to eq(2)
       expect(stderr.string).to include("grouping")
+    end
+
+    it "uses report.title and report.output from the file" do
+      File.write(
+        ".package_metrics.yml",
+        "paths:\n  - lib\nreport:\n  title: From file\n  output: configured.html\n"
+      )
+
+      expect(run(["analyze", "--format", "html"])).to eq(0)
+      expect(File.read("configured.html")).to include("<title>From file</title>")
+    end
+
+    it "lets the CLI override report.title and report.output" do
+      File.write(
+        ".package_metrics.yml",
+        "paths:\n  - lib\nreport:\n  title: From file\n  output: configured.html\n"
+      )
+
+      exit_code = run(["analyze", "--format", "html", "--report-title", "Override",
+                       "--output", "override.html"])
+
+      expect(exit_code).to eq(0)
+      expect(File.read("override.html")).to include("<title>Override</title>")
+      expect(File).not_to exist("configured.html")
     end
   end
 

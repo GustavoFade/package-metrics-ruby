@@ -32,4 +32,6 @@ jobs:
         run: bundle exec rubocop
 
       - name: Example analysis
-        run: bundle exec bin/package-metrics analyze examples/simple_app/lib --format json --output - > /dev/null
+        run: |
+          bundle exec bin/package-metrics analyze examples/simple_app/lib --format json --output - > /dev/null
+          bundle exec bin/package-metrics analyze examples/simple_app/lib --format html --output tmp/report.html
