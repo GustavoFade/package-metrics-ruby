@@ -79,4 +79,26 @@ RSpec.describe PackageMetrics::Analysis do
     expect { analyze(clean_layers_root, paths: ["missing"]) }
       .to raise_error(PackageMetrics::PathError, /path not found: missing/)
   end
+
+  it "supports class grouping" do
+    result = analyze(clean_layers_root, grouping: :class)
+
+    expect(result.metadata.grouping).to eq(:class)
+    expect(result.packages.map(&:name)).to include("CleanLayers::Domain::Order")
+  end
+
+  it "rejects an unsupported grouping" do
+    expect { analyze(clean_layers_root, grouping: :galaxy) }
+      .to raise_error(PackageMetrics::ConfigurationError, /grouping/)
+  end
+
+  it "accepts string keys in a programmatic config hash" do
+    result = described_class.new(
+      root: clean_layers_root, paths: ["lib"],
+      config: { "grouping" => "file", "thresholds" => { "distance" => 0.4 } }
+    ).call
+
+    expect(result.metadata.grouping).to eq(:file)
+    expect(result.metadata.thresholds[:distance]).to eq(0.4)
+  end
 end

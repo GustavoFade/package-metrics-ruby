@@ -334,6 +334,16 @@ configuration, API, and the full CLI flow:
 bundle exec rspec
 ```
 
+CI enforces **100% line coverage** over `lib/` through SimpleCov. Run the same
+gate locally with:
+
+```sh
+COVERAGE=true bundle exec rspec
+```
+
+The run exits non-zero when any line in `lib/` is unexecuted. `version.rb` is
+excluded because Bundler loads it from the gemspec before SimpleCov starts.
+
 The suite uses complementary resources:
 
 - **Fixtures** (`spec/fixtures/projects/`) — small real Ruby projects, each
@@ -377,12 +387,14 @@ package-metrics/
 ```sh
 # Quality gates (Docker Compose — same image and commands as CI)
 docker compose run --rm app bundle exec rspec
+COVERAGE=true docker compose run --rm app bundle exec rspec
 docker compose run --rm app bundle exec rubocop
 docker compose run --rm app bin/package-metrics analyze examples/simple_app/lib \
   --format json --output -
 
 # Local equivalents
 bundle exec rake spec
+COVERAGE=true bundle exec rspec
 bundle exec rubocop
 bin/package-metrics analyze examples/simple_app/lib
 

@@ -1,5 +1,18 @@
 # frozen_string_literal: true
 
+if ENV["COVERAGE"] == "true"
+  require "simplecov"
+
+  SimpleCov.start do
+    track_files "lib/**/*.rb"
+    add_filter "/spec/"
+    add_filter "/examples/"
+    # Loaded by Bundler (gemspec) before SimpleCov starts.
+    add_filter "/lib/package_metrics/version.rb"
+    minimum_coverage 100
+  end
+end
+
 require "package_metrics"
 require "fileutils"
 require "pathname"

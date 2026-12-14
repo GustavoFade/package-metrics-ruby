@@ -20,10 +20,12 @@ docker compose run --rm app bundle install
 
 ```sh
 docker compose run --rm app bundle exec rspec
+COVERAGE=true docker compose run --rm app bundle exec rspec
 docker compose run --rm app bundle exec rubocop
 ```
 
-Acceptance criteria: green suite, RuboCop with no offenses, no network.
+Acceptance criteria: green suite, 100% line coverage over `lib/` (SimpleCov
+gate), RuboCop with no offenses, no network.
 
 ## 3. Analyze the example project
 

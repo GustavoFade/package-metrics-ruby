@@ -110,6 +110,16 @@ RSpec.describe PackageMetrics::Configuration do
       expect { described_class.new(paths: ["lib"], thresholds: { efferent: 1.5 }) }
         .to raise_error(PackageMetrics::ConfigurationError, /efferent/)
     end
+
+    it "rejects a non-numeric distance" do
+      expect { described_class.new(paths: ["lib"], thresholds: { distance: "abc" }) }
+        .to raise_error(PackageMetrics::ConfigurationError, /distance/)
+    end
+
+    it "rejects a config that is not a Hash or Configuration" do
+      expect { described_class.resolve(["lib"], 42) }
+        .to raise_error(PackageMetrics::ConfigurationError, /config must be/)
+    end
   end
 
   describe ".from_hash" do

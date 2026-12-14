@@ -85,5 +85,23 @@ RSpec.describe PackageMetrics::Parser::MethodDefinition do
     it "rejects raising other errors" do
       expect(described_class.abstract_body?(statements_for("raise ArgumentError"))).to be(false)
     end
+
+    it "recognizes an absolute ::NotImplementedError" do
+      body = statements_for("raise ::NotImplementedError")
+
+      expect(described_class.abstract_body?(body)).to be(true)
+    end
+
+    it "rejects raising a non-constant value" do
+      body = statements_for('raise "not abstract"')
+
+      expect(described_class.abstract_body?(body)).to be(false)
+    end
+
+    it "accepts a single statement node" do
+      node = Prism.parse("raise NotImplementedError").value.statements.body.first
+
+      expect(described_class.abstract_body?(node)).to be(true)
+    end
   end
 end

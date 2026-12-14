@@ -96,4 +96,20 @@ RSpec.describe PackageMetrics::Graph::TypeRegistry do
 
     expect(registry.counted_types.map(&:qualified_name)).to eq(%w[Alpha Zeta])
   end
+
+  it "exposes all registered types, including namespaces" do
+    registry.add(type("Billing", kind: :module, namespace_only: true, abstract: true))
+    registry.add(type("Billing::Invoice"))
+
+    expect(registry.all_types.map(&:qualified_name)).to eq(%w[Billing Billing::Invoice])
+  end
+
+  it "iterates over the registered types" do
+    registry.add(type("Billing::Invoice"))
+    registry.add(type("Billing::Payment"))
+
+    names = registry.each.to_a.map(&:qualified_name)
+
+    expect(names).to contain_exactly("Billing::Invoice", "Billing::Payment")
+  end
 end

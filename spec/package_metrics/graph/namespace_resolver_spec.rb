@@ -64,6 +64,12 @@ RSpec.describe PackageMetrics::Graph::NamespaceResolver do
     expect(resolved).to be_nil
   end
 
+  it "returns nil for an unknown multi-segment path" do
+    resolved = resolver.resolve(reference(raw_name: "Unknown::Thing"))
+
+    expect(resolved).to be_nil
+  end
+
   it "does not resolve namespace-only modules" do
     namespace_only = type("Shop::Billing", kind: :module, namespace_only: true, abstract: true)
     registry = registry_with(namespace_only)

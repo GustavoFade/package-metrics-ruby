@@ -66,4 +66,8 @@ RSpec.describe PackageMetrics::Parser::FileDiscovery do
 
     expect(discovery.call).to be_empty
   end
+
+  it "ignores a nonexistent path" do
+    expect(described_class.new(root: root, paths: ["missing"]).call).to be_empty
+  end
 end

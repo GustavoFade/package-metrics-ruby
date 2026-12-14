@@ -19,6 +19,10 @@ RSpec.describe PackageMetrics::Parser::TypeDefinition do
     expect(type).to be_frozen
   end
 
+  it "has a readable inspect" do
+    expect(type.inspect).to include("Billing::Invoice", "class")
+  end
+
   describe "#anonymous?" do
     it "is false for a named type" do
       expect(type).not_to be_anonymous

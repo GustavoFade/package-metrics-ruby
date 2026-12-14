@@ -11,5 +11,6 @@ group :development, :test do
   gem "rspec", "~> 3.13"
   gem "rubocop", "~> 1.75", require: false
   gem "rubocop-rspec", "~> 3.5", require: false
+  gem "simplecov", "~> 0.22", require: false
   gem "stackprof", "~> 0.2"
 end

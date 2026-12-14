@@ -58,6 +58,7 @@ RSpec.describe PackageMetrics::Parser::SourceFile do
       file.mark_skipped(:syntax_error, "unexpected token")
 
       expect(file.status).to eq(:skipped)
+      expect(file).to be_skipped
       expect(file.skip_reason).to eq(:syntax_error)
       expect(file.error_message).to eq("unexpected token")
     end
