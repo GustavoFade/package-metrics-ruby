@@ -139,6 +139,91 @@ RSpec.describe PackageMetrics::CLI do
     end
   end
 
+  describe "configuration" do
+    around do |example|
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do
+          FileUtils.cp_r(project_fixture("clean_layers").join("lib"), "lib")
+          FileUtils.mkdir_p("empty")
+          example.run
+        end
+      end
+    end
+
+    it "uses the explicit --config file" do
+      File.write("custom.yml", "paths:\n  - lib\n")
+
+      expect(run(["analyze", "--config", "custom.yml"])).to eq(0)
+      expect(stdout.string).to include("Packages: 4")
+    end
+
+    it "exits with 2 when the explicit config file is missing" do
+      expect(run(["analyze", "--config", "missing.yml"])).to eq(2)
+      expect(stderr.string).to include("configuration file not found")
+    end
+
+    it "discovers .package_metrics.yml in the working directory" do
+      File.write(".package_metrics.yml", "paths:\n  - lib\n")
+
+      expect(run(["analyze"])).to eq(0)
+      expect(stdout.string).to include("Packages: 4")
+    end
+
+    it "lets positional paths replace the file paths" do
+      File.write(".package_metrics.yml", "paths:\n  - empty\n")
+
+      expect(run(%w[analyze lib])).to eq(0)
+      expect(stdout.string).to include("Packages: 4")
+    end
+
+    it "adds --exclude patterns to the file exclusions" do
+      File.write(
+        ".package_metrics.yml",
+        "paths:\n  - lib\nexclude:\n  - \"**/domain.rb\"\n"
+      )
+
+      run(["analyze", "--exclude", "**/application.rb"])
+
+      expect(stdout.string).not_to include("CleanLayers::Domain")
+      expect(stdout.string).not_to include("CleanLayers::Application")
+    end
+
+    it "overrides the grouping level from the CLI" do
+      File.write(".package_metrics.yml", "paths:\n  - lib\ngrouping: namespace\n")
+
+      run(["analyze", "--grouping", "file"])
+
+      expect(stdout.string).to include("(grouping: file)")
+      expect(stdout.string).to include("lib/clean_layers/domain.rb")
+    end
+
+    it "applies thresholds from the file" do
+      File.write(
+        ".package_metrics.yml",
+        "paths:\n  - lib\nthresholds:\n  distance: 0.4\n"
+      )
+
+      run(["analyze"])
+
+      expect(stdout.string).to include("Above threshold: 2")
+    end
+
+    it "warns and exits zero when exclusions remove the entire scope" do
+      File.write(
+        ".package_metrics.yml",
+        "paths:\n  - lib\nexclude:\n  - \"**/*.rb\"\n"
+      )
+
+      expect(run(["analyze"])).to eq(0)
+      expect(stderr.string).to include("no Ruby files found in scope")
+    end
+
+    it "rejects an unknown grouping level" do
+      expect(run(["analyze", "lib", "--grouping", "galaxy"])).to eq(2)
+      expect(stderr.string).to include("grouping")
+    end
+  end
+
   it "exits with 2 for an unknown command" do
     expect(run(["frobnicate"])).to eq(2)
     expect(stderr.string).to include("unknown command")

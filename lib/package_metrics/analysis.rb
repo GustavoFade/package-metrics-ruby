@@ -3,12 +3,15 @@
 require "prism"
 
 require "package_metrics/errors"
+require "package_metrics/configuration"
 require "package_metrics/parser/analyzed_file"
 require "package_metrics/parser/file_discovery"
 require "package_metrics/parser/visitor"
 require "package_metrics/graph/dependency"
 require "package_metrics/graph/dependency_graph"
 require "package_metrics/graph/grouping/namespace_grouping"
+require "package_metrics/graph/grouping/file_grouping"
+require "package_metrics/graph/grouping/class_grouping"
 require "package_metrics/graph/load_target_resolver"
 require "package_metrics/graph/namespace_resolver"
 require "package_metrics/graph/package_builder"
@@ -25,11 +28,11 @@ module PackageMetrics
     def initialize(root:, paths:, excludes: [], grouping: :namespace, config: nil)
       @root = File.expand_path(root.to_s)
       @paths = Array(paths).map(&:to_s)
-      @config = config || {}
-      @excludes = Array(excludes) + Array(config_value(:exclude) || config_value(:excludes))
-      @grouping = (config_value(:grouping) || grouping).to_sym
-      @thresholds = config_value(:thresholds) || {}
-      @fail_above_distance = config_value(:fail_above_distance)
+      @config = config
+      @excludes = Array(excludes) + config_excludes
+      @grouping = (config_grouping || grouping).to_sym
+      @thresholds = config_thresholds
+      @fail_above_distance = config_fail_above_distance
     end
 
     def call
@@ -159,6 +162,8 @@ module PackageMetrics
     def grouping_strategy
       case @grouping
       when :namespace then Graph::Grouping::NamespaceGrouping.new
+      when :file then Graph::Grouping::FileGrouping.new
+      when :class then Graph::Grouping::ClassGrouping.new
       else raise ConfigurationError, "unsupported grouping: #{@grouping}"
       end
     end
@@ -181,7 +186,33 @@ module PackageMetrics
     end
 
     def config_value(key)
+      return nil unless @config.is_a?(Hash)
+
       @config[key] || @config[key.to_s]
+    end
+
+    def config_excludes
+      return @config.excludes if @config.is_a?(Configuration)
+
+      Array(config_value(:exclude) || config_value(:excludes))
+    end
+
+    def config_grouping
+      return @config.grouping if @config.is_a?(Configuration)
+
+      config_value(:grouping)
+    end
+
+    def config_thresholds
+      return @config.thresholds if @config.is_a?(Configuration)
+
+      config_value(:thresholds) || {}
+    end
+
+    def config_fail_above_distance
+      return @config.fail_above_distance if @config.is_a?(Configuration)
+
+      config_value(:fail_above_distance)
     end
 
     def sanitize(message)

@@ -184,21 +184,21 @@ exclusions, grouping, and thresholds are applied; override `--grouping` and add
 
 ### Tests for User Story 3 (write first, observe failing)
 
-- [ ] T080 [P] [US3] Create `spec/package_metrics/configuration_spec.rb` covering YAML loading with `safe_load`, defaults, `paths`/`exclude`/`grouping`/`thresholds`, **invalid YAML**, explicit `--config` file missing, validation errors (empty paths, bad grouping, out-of-range distance, negative couplings), programmatic Hash with an unknown key raising `ConfigurationError`, unknown-key collection for warnings, and the ignored reserved `report` key; also extend `spec/package_metrics/public_api_spec.rb` for `PackageMetrics.analyze` accepting the programmatic `config:` Hash
-- [ ] T081 [P] [US3] Create `spec/package_metrics/graph/grouping/file_grouping_spec.rb` (package = relative POSIX file path)
-- [ ] T082 [P] [US3] Create `spec/package_metrics/graph/grouping/class_grouping_spec.rb` (package = qualified name; anonymous synthetic id)
-- [ ] T083 [US3] Extend `spec/package_metrics/cli_spec.rb` for `--config FILE`, explicit config file missing → exit 2, **no paths and no configuration → exit 2**, default `.package_metrics.yml` discovery, positional paths replacing file paths, additive `--exclude`, `--grouping`/threshold replacement, and conflicting CLI-over-file precedence
-- [ ] T084 [US3] Create `spec/integration/configuration_spec.rb` asserting a config-only run applies paths/exclusions/grouping/thresholds, excluded files and packages never appear, `metadata` reports the effective values, and **exclusions that remove the entire scope** produce an empty result, an explicit warning, and exit 0
+- [X] T080 [P] [US3] Create `spec/package_metrics/configuration_spec.rb` covering YAML loading with `safe_load`, defaults, `paths`/`exclude`/`grouping`/`thresholds`, **invalid YAML**, explicit `--config` file missing, validation errors (empty paths, bad grouping, out-of-range distance, negative couplings), programmatic Hash with an unknown key raising `ConfigurationError`, unknown-key collection for warnings, and the ignored reserved `report` key; also extend `spec/package_metrics/public_api_spec.rb` for `PackageMetrics.analyze` accepting the programmatic `config:` Hash
+- [X] T081 [P] [US3] Create `spec/package_metrics/graph/grouping/file_grouping_spec.rb` (package = relative POSIX file path)
+- [X] T082 [P] [US3] Create `spec/package_metrics/graph/grouping/class_grouping_spec.rb` (package = qualified name; anonymous synthetic id)
+- [X] T083 [US3] Extend `spec/package_metrics/cli_spec.rb` for `--config FILE`, explicit config file missing → exit 2, **no paths and no configuration → exit 2**, default `.package_metrics.yml` discovery, positional paths replacing file paths, additive `--exclude`, `--grouping`/threshold replacement, and conflicting CLI-over-file precedence
+- [X] T084 [US3] Create `spec/integration/configuration_spec.rb` asserting a config-only run applies paths/exclusions/grouping/thresholds, excluded files and packages never appear, `metadata` reports the effective values, and **exclusions that remove the entire scope** produce an empty result, an explicit warning, and exit 0
 
 ### Implementation for User Story 3
 
-- [ ] T085 [P] [US3] Implement `lib/package_metrics/configuration.rb` (file loading with `safe_load`, merge of defaults/file/programmatic hash, validation raising `ConfigurationError`, collected unknown-key warnings)
-- [ ] T086 [P] [US3] Implement `lib/package_metrics/graph/grouping/file_grouping.rb`
-- [ ] T087 [P] [US3] Implement `lib/package_metrics/graph/grouping/class_grouping.rb`
-- [ ] T088 [US3] Wire strategy selection into `lib/package_metrics/graph/package_builder.rb` and `lib/package_metrics/analysis.rb` for `:namespace`, `:file`, `:class`
-- [ ] T089 [US3] Extend `lib/package_metrics/cli.rb` with `--config`, `--grouping`, repeatable `--exclude`, and CLI-over-file merging; pass the effective configuration into `Analysis` so metadata reflects paths, grouping, exclusions, and thresholds; and extend `PackageMetrics.analyze` in `lib/package_metrics.rb` with the programmatic `config:` Hash (unknown key → `ConfigurationError`)
-- [ ] T090 [US3] Emit unknown-configuration-key warnings on stderr without aborting, and keep `report` silently ignored
-- [ ] T091 [US3] Run `bundle exec rspec spec/package_metrics/configuration_spec.rb spec/package_metrics/graph/grouping spec/integration/configuration_spec.rb` and verify `examples/simple_app/.package_metrics.yml` drives a run via `bin/package-metrics analyze --config`
+- [X] T085 [P] [US3] Implement `lib/package_metrics/configuration.rb` (file loading with `safe_load`, merge of defaults/file/programmatic hash, validation raising `ConfigurationError`, collected unknown-key warnings)
+- [X] T086 [P] [US3] Implement `lib/package_metrics/graph/grouping/file_grouping.rb`
+- [X] T087 [P] [US3] Implement `lib/package_metrics/graph/grouping/class_grouping.rb`
+- [X] T088 [US3] Wire strategy selection into `lib/package_metrics/graph/package_builder.rb` and `lib/package_metrics/analysis.rb` for `:namespace`, `:file`, `:class`
+- [X] T089 [US3] Extend `lib/package_metrics/cli.rb` with `--config`, `--grouping`, repeatable `--exclude`, and CLI-over-file merging; pass the effective configuration into `Analysis` so metadata reflects paths, grouping, exclusions, and thresholds; and extend `PackageMetrics.analyze` in `lib/package_metrics.rb` with the programmatic `config:` Hash (unknown key → `ConfigurationError`)
+- [X] T090 [US3] Emit unknown-configuration-key warnings on stderr without aborting, and keep `report` silently ignored
+- [X] T091 [US3] Run `bundle exec rspec spec/package_metrics/configuration_spec.rb spec/package_metrics/graph/grouping spec/integration/configuration_spec.rb` and verify `examples/simple_app/.package_metrics.yml` drives a run via `bin/package-metrics analyze --config`
 
 **Checkpoint**: All three user stories are independently functional.
 

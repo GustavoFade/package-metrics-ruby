@@ -45,12 +45,16 @@ module PackageMetrics
       return print_help if @help_requested
       return print_version if @version_requested
 
-      if options[:paths].empty?
+      configuration = effective_configuration(options)
+      warn_configuration(configuration)
+
+      if configuration.paths.empty?
         return usage_error("no paths provided; pass one or more paths to analyze")
       end
 
-      config = analysis_config(options)
-      report_result(PackageMetrics.analyze(options[:paths], config: config), options)
+      report_result(
+        PackageMetrics.analyze(configuration.paths, config: configuration), options
+      )
     rescue OptionParser::ParseError, PackageMetrics::Error => e
       usage_error(e.message)
     end
@@ -69,7 +73,10 @@ module PackageMetrics
         output: nil,
         thresholds: {},
         fail_above_distance: nil,
-        show_thresholds: false
+        show_thresholds: false,
+        config: nil,
+        grouping: nil,
+        excludes: []
       }
     end
 
@@ -77,6 +84,7 @@ module PackageMetrics
       OptionParser.new do |parser|
         parser.banner = "Usage: package-metrics analyze [PATHS...] [options]"
         add_output_options(parser, options)
+        add_configuration_options(parser, options)
         add_threshold_options(parser, options)
         add_meta_options(parser)
       end
@@ -88,6 +96,18 @@ module PackageMetrics
       end
       parser.on("--output FILE", "Destination file; - writes to stdout") do |file|
         options[:output] = file
+      end
+    end
+
+    def add_configuration_options(parser, options)
+      parser.on("--config FILE", "Configuration file") do |file|
+        options[:config] = file
+      end
+      parser.on("--grouping LEVEL", "namespace, file, or class") do |value|
+        options[:grouping] = parse_grouping(value)
+      end
+      parser.on("--exclude GLOB", "Adds an exclusion pattern (repeatable)") do |glob|
+        options[:excludes] << glob
       end
     end
 
@@ -138,12 +158,42 @@ module PackageMetrics
       value
     end
 
-    def analysis_config(options)
-      config = {}
-      thresholds = effective_thresholds(options)
-      config[:thresholds] = thresholds unless thresholds.empty?
-      config[:fail_above_distance] = options[:fail_above_distance] if options[:fail_above_distance]
-      config
+    def parse_grouping(value)
+      grouping = value.to_s.to_sym
+      unless Configuration::GROUPINGS.include?(grouping)
+        raise ConfigurationError, "unsupported grouping: #{value}; use namespace, file, or class"
+      end
+
+      grouping
+    end
+
+    def effective_configuration(options)
+      base = load_configuration(options[:config])
+      base.with_overrides(cli_overrides(options))
+    end
+
+    def load_configuration(path)
+      return Configuration.load_file(path) if path
+
+      if File.exist?(Configuration::DEFAULT_FILE)
+        return Configuration.load_file(Configuration::DEFAULT_FILE)
+      end
+
+      Configuration.default
+    end
+
+    def cli_overrides(options)
+      {
+        paths: options[:paths],
+        excludes: options[:excludes],
+        grouping: options[:grouping],
+        thresholds: effective_thresholds(options),
+        fail_above_distance: options[:fail_above_distance]
+      }
+    end
+
+    def warn_configuration(configuration)
+      configuration.warnings.each { |warning| @stderr.puts "warning: #{warning}" }
     end
 
     def effective_thresholds(options)
@@ -265,6 +315,9 @@ module PackageMetrics
         Options:
           --format FORMAT              summary (default), json, or csv
           --output FILE                Destination file; - writes to stdout
+          --config FILE                Configuration file (default .package_metrics.yml)
+          --grouping LEVEL             namespace (default), file, or class
+          --exclude GLOB               Adds an exclusion pattern (repeatable)
           --threshold-distance N       Informational distance threshold
           --threshold-afferent N       Informational Ca threshold
           --threshold-efferent N       Informational Ce threshold

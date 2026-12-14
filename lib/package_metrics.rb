@@ -2,6 +2,7 @@
 
 require "package_metrics/version"
 require "package_metrics/errors"
+require "package_metrics/configuration"
 
 require "package_metrics/parser/type_definition"
 require "package_metrics/parser/method_definition"
@@ -16,6 +17,8 @@ require "package_metrics/graph/type_registry"
 require "package_metrics/graph/namespace_resolver"
 require "package_metrics/graph/load_target_resolver"
 require "package_metrics/graph/grouping/namespace_grouping"
+require "package_metrics/graph/grouping/file_grouping"
+require "package_metrics/graph/grouping/class_grouping"
 require "package_metrics/graph/package"
 require "package_metrics/graph/dependency"
 require "package_metrics/graph/dependency_graph"
@@ -45,7 +48,8 @@ require "package_metrics/analysis"
 module PackageMetrics
   # Analyzes one or more paths and returns an immutable AnalysisResult.
   def self.analyze(paths, root: Dir.pwd, config: nil)
-    Analysis.new(root: root, paths: normalize_paths(paths), config: config).call
+    configuration = Configuration.resolve(normalize_paths(paths), config)
+    Analysis.new(root: root, paths: configuration.paths, config: configuration).call
   end
 
   def self.normalize_paths(paths)

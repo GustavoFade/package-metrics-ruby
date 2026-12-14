@@ -64,6 +64,28 @@ RSpec.describe "PackageMetrics public API" do
       .to raise_error(PackageMetrics::PathError)
   end
 
+  it "accepts a programmatic config Hash" do
+    result = PackageMetrics.analyze(
+      "lib", root: clean_layers_root, config: { thresholds: { distance: 0.4 } }
+    )
+
+    expect(result.metadata.thresholds[:distance]).to eq(0.4)
+    expect(result.overview.packages_above_distance).to eq(2)
+  end
+
+  it "accepts a Configuration object" do
+    configuration = PackageMetrics::Configuration.from_hash(grouping: :file)
+    result = PackageMetrics.analyze("lib", root: clean_layers_root, config: configuration)
+
+    expect(result.metadata.grouping).to eq(:file)
+  end
+
+  it "raises ConfigurationError for an unknown config key" do
+    expect do
+      PackageMetrics.analyze("lib", root: clean_layers_root, config: { mystery: true })
+    end.to raise_error(PackageMetrics::ConfigurationError, /unknown configuration key/)
+  end
+
   it "keeps serialization out of the domain result" do
     result = PackageMetrics.analyze("lib", root: clean_layers_root)
     domain_methods = PackageMetrics::Report::AnalysisResult.instance_methods(false)
