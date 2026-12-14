@@ -246,7 +246,7 @@ match, and exit code 2 with a clean message for an unwritable destination.
 
 **Purpose**: Final gates, measurements, and manual validation.
 
-- [ ] T041 Run the complete Docker quality gates and fix any failures:
+- [X] T041 Run the complete Docker quality gates and fix any failures:
   `docker compose run --rm app bundle exec rspec`,
   `COVERAGE=true docker compose run --rm app bundle exec rspec`, and
   `docker compose run --rm app bundle exec rubocop`
@@ -254,9 +254,13 @@ match, and exit code 2 with a clean message for an unwritable destination.
   `file://` and a static HTTP server: zero requests, no-script table, keyboard
   navigation, 200% zoom and text spacing, 320 px width, contrast in both themes,
   theme persistence, and write-failure exit code
-- [ ] T043 Record the `html_export` benchmark time and report size for 1,000
+  *(Pending: the implementation environment has no browser. The Ruby-side
+  behavior — zero external references, static markup completeness, escaping,
+  determinism, and the write-failure exit code — is covered by the suite; the
+  visual, keyboard, zoom, and contrast checks remain a manual step.)*
+- [X] T043 Record the `html_export` benchmark time and report size for 1,000
   packages in the `README.md` performance section
-- [ ] T044 Re-run `specs/003-html-report/checklists/html-report.md` against the
+- [X] T044 Re-run `specs/003-html-report/checklists/html-report.md` against the
   final artifacts (`spec.md`, `plan.md`, `contracts/`, `README.md`) and resolve
   any regression before merge
 
