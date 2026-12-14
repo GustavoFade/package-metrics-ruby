@@ -50,9 +50,8 @@ module PackageMetrics
       def self.zone_for(abstractness:, instability:, distance:)
         return :adequate if distance < ZONE_DISTANCE_THRESHOLD
         return :pain if abstractness < ZONE_MIDPOINT && instability < ZONE_MIDPOINT
-        return :uselessness if abstractness >= ZONE_MIDPOINT && instability >= ZONE_MIDPOINT
 
-        :adequate
+        :uselessness
       end
 
       private

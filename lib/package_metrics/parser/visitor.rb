@@ -101,7 +101,7 @@ module PackageMetrics
       end
 
       def visit_constant_path_write_node(node)
-        target_name = node.target.full_name&.delete_prefix("::")
+        target_name = constant_full_name(node.target)
 
         if class_factory?(node.value) && target_name
           define_factory_type(node.value, target_name, namespace_of(target_name))
@@ -115,7 +115,7 @@ module PackageMetrics
       end
 
       def visit_constant_path_node(node)
-        full_name = node.full_name
+        full_name = constant_full_name(node)
         return super if full_name.nil?
 
         record_reference(
@@ -123,7 +123,6 @@ module PackageMetrics
           absolute: full_name.start_with?("::"),
           line: node.location.start_line
         )
-        visit_dynamic_constant_parent(node)
       end
 
       private
@@ -154,7 +153,7 @@ module PackageMetrics
           namespace = current_declaration_namespace
           [join(namespace, constant_path.name.to_s), namespace]
         when Prism::ConstantPathNode
-          full_name = constant_path.full_name
+          full_name = constant_full_name(constant_path)
           return nil if full_name.nil?
 
           fqn = full_name.delete_prefix("::")
@@ -265,8 +264,16 @@ module PackageMetrics
         when Prism::ConstantReadNode
           node.name.to_s
         when Prism::ConstantPathNode
-          node.full_name&.delete_prefix("::")
+          constant_full_name(node)&.delete_prefix("::")
         end
+      end
+
+      # Dynamic constant paths (e.g. `object::Const`) cannot produce a name;
+      # Prism raises instead of returning nil, so they are treated as ignored.
+      def constant_full_name(node)
+        node.full_name
+      rescue Prism::ConstantPathNode::DynamicPartsInConstantPathError
+        nil
       end
 
       def handle_visibility(node, visibility)
@@ -383,14 +390,6 @@ module PackageMetrics
           file_path: @relative_path,
           line: line
         )
-      end
-
-      def visit_dynamic_constant_parent(node)
-        parent = node.parent
-        return if parent.nil? || parent.is_a?(Prism::ConstantReadNode) ||
-                  parent.is_a?(Prism::ConstantPathNode)
-
-        parent.accept(self)
       end
 
       def push_frame(fqn:, synthetic_id:, kind:, namespace:, line:, nesting:,

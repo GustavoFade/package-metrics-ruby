@@ -24,7 +24,6 @@ module PackageMetrics
         when :require_relative then resolve_relative(directive)
         when :require then resolve_require(directive)
         when :require_all then resolve_require_all(directive)
-        else resolution(directive, :unresolved, [])
         end
       end
 
@@ -45,7 +44,7 @@ module PackageMetrics
       end
 
       def resolve_require(directive)
-        required = normalize(ruby_path(directive.raw_path))
+        required = required_path(directive)
         exact = require_candidates(required).find do |candidate|
           @relative_paths.include?(candidate)
         end
@@ -57,6 +56,13 @@ module PackageMetrics
         return resolution(directive, :unresolved, []) unless suffixes.length == 1
 
         resolution(directive, :suffix, suffixes)
+      end
+
+      def required_path(directive)
+        path = ruby_path(directive.raw_path)
+        return relative_to_root(path) if path.start_with?("/")
+
+        normalize(path)
       end
 
       def require_candidates(required)

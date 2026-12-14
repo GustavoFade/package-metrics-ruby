@@ -96,6 +96,15 @@ RSpec.describe PackageMetrics::Graph::LoadTargetResolver do
 
       expect(resolved.resolution).to eq(:unresolved)
     end
+
+    it "normalizes an absolute path against the analysis root" do
+      resolved = resolver.resolve(
+        directive(kind: :require, raw_path: "/project/lib/core")
+      )
+
+      expect(resolved.resolution).to eq(:exact)
+      expect(resolved.resolved_paths).to eq(["lib/core.rb"])
+    end
   end
 
   describe "require_all" do

@@ -141,6 +141,21 @@ RSpec.describe PackageMetrics::Parser::Visitor do
 
       expect(visitor.types.count { |type| type.qualified_name == "Invoice" }).to eq(2)
     end
+
+    it "ignores dynamic constant paths without crashing" do
+      visitor = visit(<<~RUBY)
+        class (Module.new)::Dynamic
+          def call
+            Thing
+          end
+        end
+
+        object::Const
+      RUBY
+
+      expect(visitor.types).to be_empty
+      expect(visitor.references.map(&:raw_name)).to include("Thing")
+    end
   end
 
   describe "method definitions" do
@@ -218,6 +233,28 @@ RSpec.describe PackageMetrics::Parser::Visitor do
 
       expect(invoice.concrete_public_instance_methods).to eq(3)
       expect(invoice).not_to be_abstract
+    end
+
+    it "supports inline private def" do
+      visitor = visit(<<~RUBY)
+        class Invoice
+          private def secret
+            1
+          end
+        end
+      RUBY
+
+      expect(visitor.methods.first).to have_attributes(name: "secret", visibility: :private)
+    end
+
+    it "traverses non-symbol visibility arguments" do
+      visitor = visit(<<~RUBY)
+        class Invoice
+          private(*NAMES)
+        end
+      RUBY
+
+      expect(visitor.references.map(&:raw_name)).to include("NAMES")
     end
   end
 
@@ -339,6 +376,34 @@ RSpec.describe PackageMetrics::Parser::Visitor do
       visitor = visit("Value = Source\n")
 
       expect(visitor.references.map(&:raw_name)).to eq(["Source"])
+    end
+
+    it "records references from constant path assignments" do
+      visitor = visit("Foo::Bar = Source\n")
+
+      expect(visitor.references.map(&:raw_name)).to eq(["Source"])
+    end
+
+    it "creates a named type from a constant path Class.new assignment" do
+      visitor = visit(<<~RUBY)
+        Builders::Widget = Class.new do
+          def build
+            "widget"
+          end
+        end
+      RUBY
+
+      expect(type_named(visitor, "Builders::Widget")).to have_attributes(kind: :class)
+    end
+
+    it "collects references from top-level methods without a type" do
+      visitor = visit(<<~RUBY)
+        def helper
+          TopLevel::Thing
+        end
+      RUBY
+
+      expect(visitor.references.map(&:raw_name)).to eq(["TopLevel::Thing"])
     end
 
     it "records references inside method bodies" do
