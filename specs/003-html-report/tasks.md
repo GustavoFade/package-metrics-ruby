@@ -84,48 +84,48 @@ the JSON export, and that an empty scope still produces a valid report.
 
 ### Tests for User Story 1 (write first, expect failure) ⚠️
 
-- [ ] T007 [P] [US1] Add failing spec `spec/package_metrics/report/html/package_view_spec.rb`
+- [X] T007 [P] [US1] Add failing spec `spec/package_metrics/report/html/package_view_spec.rb`
   for deterministic `pkg-NNNN` ids, two/four-decimal formatting, zone symbols,
   threshold statuses, and related-package links
-- [ ] T008 [P] [US1] Add failing spec `spec/package_metrics/report/html/view_spec.rb`
+- [X] T008 [P] [US1] Add failing spec `spec/package_metrics/report/html/view_spec.rb`
   for overview values, metadata rows, legends, ordered table data, skipped-file
   rows (path, reason, message, path order) and the empty-skipped state, and the
   empty-analysis state
-- [ ] T009 [P] [US1] Add failing spec `spec/package_metrics/report/html_exporter_spec.rb`
+- [X] T009 [P] [US1] Add failing spec `spec/package_metrics/report/html_exporter_spec.rb`
   for the document skeleton, all required sections, default title, repeated-call
   byte identity, no external resource references, and empty scope
-- [ ] T010 [P] [US1] Extend `spec/package_metrics/cli_spec.rb` with failing cases
+- [X] T010 [P] [US1] Extend `spec/package_metrics/cli_spec.rb` with failing cases
   for `--format html`, the default `tmp/package_metrics/report.html` destination,
   `--output -`, and empty-scope report generation
 
 ### Implementation for User Story 1
 
-- [ ] T011 [US1] Implement `Report::Html::PackageView` in
+- [X] T011 [US1] Implement `Report::Html::PackageView` in
   `lib/package_metrics/report/html/package_view.rb`
-- [ ] T012 [US1] Implement `Report::Html::View` in
+- [X] T012 [US1] Implement `Report::Html::View` in
   `lib/package_metrics/report/html/view.rb` (depends on T011)
-- [ ] T013 [US1] Implement `Report::HtmlExporter` in
+- [X] T013 [US1] Implement `Report::HtmlExporter` in
   `lib/package_metrics/report/html_exporter.rb`, reading the template assets
   relative to `__dir__` and injecting CSS/JS (placeholders from T001; depends on
   T006, T012)
-- [ ] T014 [P] [US1] Create `lib/package_metrics/report/templates/report.html.erb`
+- [X] T014 [P] [US1] Create `lib/package_metrics/report/templates/report.html.erb`
   with the `doctype`/`lang`/viewport skeleton, skip link, header, and the
   `#overview`, `#analysis-metadata`, `#ranking`, `#main-sequence` placeholder,
   `#packages` table, `#package-details` guidance, and `#skipped-files` sections
-- [ ] T015 [P] [US1] Create `lib/package_metrics/report/templates/report.css`
+- [X] T015 [P] [US1] Create `lib/package_metrics/report/templates/report.css`
   with light/dark custom properties, 16 px body text, responsive table wrapper,
   and `:focus-visible` styles
-- [ ] T016 [US1] Wire requires in `lib/package_metrics.rb`; ensure
+- [X] T016 [US1] Wire requires in `lib/package_metrics.rb`; ensure
   `lib/package_metrics/report/json_exporter.rb` requires `Report::Payload`
   (T004 already replaced its private payload builder)
-- [ ] T017 [US1] Update `lib/package_metrics/cli.rb`: add `html` to `FORMATS`,
+- [X] T017 [US1] Update `lib/package_metrics/cli.rb`: add `html` to `FORMATS`,
   render via `Report::HtmlExporter`, keep the default destination, allow
   `--output -`, and write the report on empty scope; update help text
-- [ ] T018 [US1] Create `spec/integration/html_report_end_to_end_spec.rb`
+- [X] T018 [US1] Create `spec/integration/html_report_end_to_end_spec.rb`
   covering report generation, section presence, JSON parity, offline references
   (no external references that would fail from a static server), skipped-file
   content and empty state, and empty scope
-- [ ] T019 [US1] Update `README.md` with HTML usage basics: `--format html`, the
+- [X] T019 [US1] Update `README.md` with HTML usage basics: `--format html`, the
   default path, and the self-contained/offline behavior (interactions in T030;
   full reference in T039)
 

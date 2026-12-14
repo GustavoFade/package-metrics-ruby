@@ -24,6 +24,7 @@ RSpec.describe PackageMetrics::CLI do
     it "prints usage on stdout" do
       expect(run(["--help"])).to eq(0)
       expect(stdout.string).to include("package-metrics analyze")
+      expect(stdout.string).to include("html")
     end
   end
 
@@ -91,9 +92,28 @@ RSpec.describe PackageMetrics::CLI do
       expect(stdout.string).to be_empty
     end
 
-    it "rejects the html format with the scope message" do
-      expect(run(["analyze", lib_path, "--format", "html"])).to eq(2)
-      expect(stderr.string).to include("html format is not part of this delivery")
+    it "writes the default HTML report destination" do
+      expect(run(["analyze", lib_path, "--format", "html"])).to eq(0)
+      report = File.read("tmp/package_metrics/report.html")
+
+      expect(report).to match(/\A<!doctype html>/i)
+      expect(report).to include("CleanLayers::Domain")
+      expect(stdout.string).to be_empty
+    end
+
+    it "writes the HTML report to stdout with --output -" do
+      expect(run(["analyze", lib_path, "--format", "html", "--output", "-"])).to eq(0)
+      expect(stdout.string).to match(/\A<!doctype html>/i)
+      expect(stdout.string).to include("PackageMetrics — Architecture report")
+    end
+
+    it "writes a valid HTML report for an empty scope" do
+      empty_path = project_fixture("empty_scope").to_s
+
+      expect(run(["analyze", empty_path, "--format", "html"])).to eq(0)
+      expect(stderr.string).to include("no Ruby files found in scope")
+      expect(File.read("tmp/package_metrics/report.html"))
+        .to include("No packages were analyzed.")
     end
 
     it "rejects an unknown format" do

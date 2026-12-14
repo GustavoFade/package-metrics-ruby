@@ -5,6 +5,7 @@ require "optparse"
 
 require "package_metrics/analysis"
 require "package_metrics/report/csv_exporter"
+require "package_metrics/report/html_exporter"
 require "package_metrics/report/json_exporter"
 require "package_metrics/report/summary"
 
@@ -14,7 +15,9 @@ module PackageMetrics
   class CLI
     VERSION_FLAGS = %w[--version -v].freeze
     HELP_FLAGS = %w[--help -h].freeze
-    FORMATS = { "summary" => :summary, "json" => :json, "csv" => :csv }.freeze
+    FORMATS = {
+      "summary" => :summary, "json" => :json, "csv" => :csv, "html" => :html
+    }.freeze
     DEFAULT_OUTPUT = "tmp/package_metrics/report.%<format>s"
     EXIT_SUCCESS = 0
     EXIT_GATE_VIOLATION = 1
@@ -91,7 +94,7 @@ module PackageMetrics
     end
 
     def add_output_options(parser, options)
-      parser.on("--format FORMAT", "summary (default), json, or csv") do |format|
+      parser.on("--format FORMAT", "summary (default), json, csv, or html") do |format|
         options[:format] = parse_format(format)
       end
       parser.on("--output FILE", "Destination file; - writes to stdout") do |file|
@@ -137,11 +140,7 @@ module PackageMetrics
     def parse_format(format)
       return FORMATS.fetch(format) if FORMATS.key?(format)
 
-      if format == "html"
-        raise ConfigurationError, "html format is not part of this delivery; use json or csv"
-      end
-
-      raise ConfigurationError, "unsupported format: #{format}; use json or csv"
+      raise ConfigurationError, "unsupported format: #{format}; use summary, json, csv, or html"
     end
 
     def validate_distance(value, flag)
@@ -204,8 +203,10 @@ module PackageMetrics
 
     def report_result(result, options)
       warn_skipped(result)
-      return warn_empty_scope if result.overview.package_count.zero?
+      empty_scope = result.overview.package_count.zero?
+      return warn_empty_scope if empty_scope && options[:format] != :html
 
+      @stderr.puts "no Ruby files found in scope" if empty_scope
       write_main_output(result, options)
       print_thresholds(result) if options[:show_thresholds]
       gate_exit(result, options)
@@ -226,6 +227,7 @@ module PackageMetrics
       case format
       when :json then Report::JsonExporter.call(result)
       when :csv then Report::CsvExporter.call(result)
+      when :html then Report::HtmlExporter.call(result)
       else Report::Summary.call(result)
       end
     end
@@ -313,7 +315,7 @@ module PackageMetrics
                package-metrics --help
 
         Options:
-          --format FORMAT              summary (default), json, or csv
+          --format FORMAT              summary (default), json, csv, or html
           --output FILE                Destination file; - writes to stdout
           --config FILE                Configuration file (default .package_metrics.yml)
           --grouping LEVEL             namespace (default), file, or class

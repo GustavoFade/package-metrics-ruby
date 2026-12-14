@@ -100,6 +100,10 @@ package-metrics analyze lib/ --format json --output -
 # Export CSV to a file
 package-metrics analyze lib/ --format csv --output tmp/metrics.csv
 
+# Generate the self-contained HTML report (default: tmp/package_metrics/report.html)
+package-metrics analyze lib/ --format html
+package-metrics analyze lib/ --format html --output tmp/architecture.html
+
 # CI gate: exit code 1 when any package has D > 0.7
 package-metrics analyze lib/ --fail-above-distance 0.7
 
@@ -112,7 +116,7 @@ Main options:
 
 | Option | Description |
 | --- | --- |
-| `--format summary\|json\|csv` | Output format (default: `summary`). `html` is not part of this delivery. |
+| `--format summary\|json\|csv\|html` | Output format (default: `summary`). |
 | `--output FILE` | Destination file; `-` writes to stdout. Default for exports: `tmp/package_metrics/report.<format>`. |
 | `--grouping namespace\|file\|class` | Metric aggregation level (default: `namespace`). |
 | `--exclude GLOB` | Adds an exclusion pattern (repeatable; additive to the file). |
@@ -176,6 +180,8 @@ Exporters are pure functions; the CLI decides where to write:
 PackageMetrics::Report::Summary.call(result)       # terminal text
 PackageMetrics::Report::JsonExporter.call(result)  # JSON schema 1.0
 PackageMetrics::Report::CsvExporter.call(result)   # CSV (RFC 4180)
+PackageMetrics::Report::HtmlExporter.call(result)  # self-contained HTML
+PackageMetrics::Report::HtmlExporter.call(result, title: "Architecture")
 ```
 
 Each `PackageMetrics::Graph::Package` exposes:
@@ -195,17 +201,31 @@ package.dependents           # packages that depend on it (sorted)
 The result is immutable and deterministic: no timestamps, no absolute paths,
 and no network access.
 
-## HTML report (future frontend)
+## HTML report
 
-HTML/ERB report generation is **not part of this delivery**. The backend
-produces the complete FR-010 data contract — the same dataset behind the
-terminal summary, JSON, and CSV — so a separate frontend feature can render the
-interactive report (overview, metrics table, `A × I` diagram, dependency
-details, and issue ranking) without recalculating metrics.
+The HTML report is a single self-contained file generated from the same
+analysis result behind the terminal summary and the JSON/CSV exports:
 
-Requesting `--format html` in this version exits with code `2` and a message
-explaining the scope. The `report` section of the configuration file is accepted
-and ignored until the frontend lands.
+```sh
+# default destination: tmp/package_metrics/report.html
+package-metrics analyze lib/ --format html
+
+# explicit destination
+package-metrics analyze lib/ --format html --output tmp/architecture.html
+
+# stdout, with the same semantics as JSON and CSV
+package-metrics analyze lib/ --format html --output -
+```
+
+The file embeds its styles and scripts and issues **no network requests**: it
+opens identically from the filesystem (`file://`) and from any static server. It
+contains the overview, the analysis metadata, the issue ranking, the complete
+metrics table, the package details region, and the skipped files. Every value is
+escaped, so package names and messages from the analyzed project are always
+displayed literally.
+
+The empty scope keeps the `no Ruby files found in scope` warning on `stderr` and
+still writes a valid report stating that no packages were analyzed.
 
 ## Configuration
 

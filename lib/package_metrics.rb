@@ -43,6 +43,9 @@ require "package_metrics/report/summary"
 require "package_metrics/report/json_exporter"
 require "package_metrics/report/csv_exporter"
 require "package_metrics/report/html/escaping"
+require "package_metrics/report/html/package_view"
+require "package_metrics/report/html/view"
+require "package_metrics/report/html_exporter"
 
 require "package_metrics/analysis"
 
