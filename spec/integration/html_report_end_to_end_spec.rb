@@ -51,6 +51,17 @@ RSpec.describe "HTML report end to end" do
     expect(embedded_payload(html)).to eq(payload)
   end
 
+  it "renders the diagram, the ranking, and the complete table without scripts" do
+    html, = run_cli("analyze", "lib", "--format", "html", "--output", "-")
+    packages = embedded_payload(html)["packages"]
+
+    expect(html).to include('id="scatter-plot"')
+    expect(html.scan('class="chart-point').length).to eq(packages.length)
+    expect(html).to include('<ol class="ranking">')
+    expect(html.scan('class="package-row').length).to eq(packages.length)
+    expect(html.scan(/id="pkg-\d{4}"/).length).to eq(packages.length)
+  end
+
   it "lists skipped files with their reasons and messages" do
     stdout, stderr, status = run_in(
       project_fixture("invalid_files"), "analyze", "lib", "--format", "html", "--output", "-"

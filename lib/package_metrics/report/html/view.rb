@@ -2,6 +2,7 @@
 
 require "package_metrics/report/html/escaping"
 require "package_metrics/report/html/package_view"
+require "package_metrics/report/html/scatter_plot"
 require "package_metrics/report/overview"
 require "package_metrics/report/payload"
 
@@ -77,6 +78,10 @@ module PackageMetrics
 
         def any_packages?
           !packages.empty?
+        end
+
+        def scatter_plot
+          @scatter_plot ||= ScatterPlot.new(packages)
         end
 
         def embedded_json

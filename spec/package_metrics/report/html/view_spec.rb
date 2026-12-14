@@ -125,6 +125,33 @@ RSpec.describe PackageMetrics::Report::Html::View do
       expect(billing.status_label(:distance)).to eq("Exceeded")
       expect(billing.status_label(:efferent)).to eq("Not configured")
     end
+
+    it "resolves related package links by id" do
+      billing = view.packages.first
+
+      expect(billing.dependencies).to eq([{ name: "Core", id: "pkg-0002" }])
+      expect(billing.dependents).to eq([{ name: "Web", id: nil }])
+    end
+  end
+
+  describe "chart points" do
+    it "maps each package to its diagram coordinates and shape" do
+      billing = view.packages.first
+      core = view.packages.last
+
+      expect([billing.point.x, billing.point.y]).to eq([340.0, 560.0])
+      expect(billing.point.shape).to eq("circle")
+      expect([core.point.x, core.point.y]).to eq([80.0, 300.0])
+    end
+  end
+
+  describe "#scatter_plot" do
+    it "renders an accessible SVG with one marker per package" do
+      svg = view.scatter_plot.to_s
+
+      expect(svg).to include('<svg id="scatter-plot"')
+      expect(svg.scan('class="chart-point').length).to eq(2)
+    end
   end
 
   describe "#ranking" do

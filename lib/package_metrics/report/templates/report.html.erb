@@ -7,12 +7,24 @@
   <style>
 <%= css %>
   </style>
+  <script>
+  (function () {
+    try {
+      if (window.localStorage.getItem("package_metrics.theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (error) {
+      /* storage unavailable: the page stays in the light theme */
+    }
+  }());
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="report-header">
     <h1><%= h(view.title) %></h1>
     <p class="report-scope"><%= h(view.paths_text) %> · grouping: <%= h(view.grouping) %></p>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
   </header>
   <main id="main">
     <section id="overview" aria-labelledby="overview-heading">
@@ -78,25 +90,46 @@
 
     <section id="main-sequence" aria-labelledby="diagram-heading">
       <h2 id="diagram-heading">Main sequence (A × I)</h2>
-      <p class="placeholder">The main-sequence diagram is not available in this report.</p>
+<%= view.scatter_plot %>
+      <ul class="diagram-legend" aria-label="Zone legend">
+        <% view.zone_legend.each do |zone| -%>
+        <li class="legend-item zone-<%= zone[:key] %>">
+          <span class="zone-symbol" aria-hidden="true"><%= h(zone[:symbol]) %></span>
+          <span class="legend-label"><%= h(zone[:label]) %></span>
+          <span class="legend-count"><%= zone[:count] %></span>
+        </li>
+        <% end -%>
+      </ul>
     </section>
 
     <section id="packages" aria-labelledby="packages-heading">
       <h2 id="packages-heading">Packages</h2>
+      <div class="controls">
+        <label for="package-filter">Filter by package name</label>
+        <input id="package-filter" type="search" autocomplete="off">
+        <label for="zone-filter">Filter by zone</label>
+        <select id="zone-filter">
+          <option value="all">All zones</option>
+          <option value="pain">Pain</option>
+          <option value="uselessness">Uselessness</option>
+          <option value="adequate">Adequate</option>
+        </select>
+        <p id="visible-count" class="visible-count" role="status" aria-live="polite"></p>
+      </div>
       <div class="table-scroll">
         <table class="metrics-table">
           <caption>Metrics for every analyzed package</caption>
           <thead>
             <tr>
-              <th scope="col">Package</th>
-              <th scope="col">Types</th>
-              <th scope="col">Abstract</th>
-              <th scope="col">Ca</th>
-              <th scope="col">Ce</th>
-              <th scope="col">A</th>
-              <th scope="col">I</th>
-              <th scope="col">D</th>
-              <th scope="col">Zone</th>
+              <th scope="col" aria-sort="ascending"><button type="button" class="sort-button" data-sort="name">Package</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="types">Types</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="abstract-types">Abstract</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="ca">Ca</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="ce">Ce</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="a">A</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="i">I</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="d">D</button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="zone">Zone</button></th>
               <th scope="col">Threshold status</th>
             </tr>
           </thead>
@@ -147,7 +180,7 @@
     </section>
 
     <section id="package-details" aria-labelledby="details-heading" aria-live="polite">
-      <h2 id="details-heading">Package details</h2>
+      <h2 id="details-heading" tabindex="-1">Package details</h2>
       <div id="package-details-content">
         <p class="guidance">Select a package to view its dependencies and dependents.</p>
       </div>

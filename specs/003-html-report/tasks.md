@@ -147,38 +147,38 @@ embedded JSON block, and that the table remains complete in the markup (no-JS).
 
 ### Tests for User Story 2 (write first, expect failure) ⚠️
 
-- [ ] T020 [P] [US2] Add failing spec `spec/package_metrics/report/html/scatter_plot_spec.rb`
+- [X] T020 [P] [US2] Add failing spec `spec/package_metrics/report/html/scatter_plot_spec.rb`
   for corner coordinates, zone boundary equations, per-zone marker shapes,
   escaped `<title>` text, and deterministic output
-- [ ] T021 [P] [US2] Add failing spec `spec/package_metrics/report/html/accessibility_spec.rb`
+- [X] T021 [P] [US2] Add failing spec `spec/package_metrics/report/html/accessibility_spec.rb`
   for landmarks, skip link, table caption/`scope`, `aria-sort`, labelled filters,
   the enumerated sortable columns and first-click ascending rule, text+symbol
   statuses, and toggle `aria-pressed`
-- [ ] T022 [P] [US2] Extend `spec/package_metrics/report/html/view_spec.rb` with
+- [X] T022 [P] [US2] Extend `spec/package_metrics/report/html/view_spec.rb` with
   failing assertions for chart points, top-10 ranking, `data-*` attributes equal
   to the displayed two-decimal cells, embedded JSON round-trip identity with
   `Payload`, and package/related links
 
 ### Implementation for User Story 2
 
-- [ ] T023 [US2] Implement `Report::Html::ScatterPlot` in
+- [X] T023 [US2] Implement `Report::Html::ScatterPlot` in
   `lib/package_metrics/report/html/scatter_plot.rb` (axes, `A + I = 1`,
   `A + I = 0.3`/`1.7` boundaries, shaded zone triangles, shape-coded markers)
-- [ ] T024 [US2] Extend `lib/package_metrics/report/html/package_view.rb` with
+- [X] T024 [US2] Extend `lib/package_metrics/report/html/package_view.rb` with
   chart points, data attributes, and dependency/dependent links
-- [ ] T025 [US2] Extend `lib/package_metrics/report/html/view.rb` with the
+- [X] T025 [US2] Extend `lib/package_metrics/report/html/view.rb` with the
   scatter plot, top-10 ranking, embedded JSON, and legend data
-- [ ] T026 [US2] Extend `lib/package_metrics/report/templates/report.html.erb`
+- [X] T026 [US2] Extend `lib/package_metrics/report/templates/report.html.erb`
   with the SVG section and legend, sortable headers, filter controls, theme
   toggle, details region, and the `application/json` data block
-- [ ] T027 [P] [US2] Create `lib/package_metrics/report/templates/report.js`
+- [X] T027 [P] [US2] Create `lib/package_metrics/report/templates/report.js`
   implementing sort, filter, selection/fragment, and theme toggle with
   `textContent`, no `innerHTML`, and `try/catch` storage access
-- [ ] T028 [P] [US2] Extend `lib/package_metrics/report/templates/report.css`
+- [X] T028 [P] [US2] Extend `lib/package_metrics/report/templates/report.css`
   with diagram, legend, badge, selection, and dark-theme styles
-- [ ] T029 [US2] Extend `spec/integration/html_report_end_to_end_spec.rb` for the
+- [X] T029 [US2] Extend `spec/integration/html_report_end_to_end_spec.rb` for the
   SVG, top-10 ranking, embedded JSON parity, and no-script table completeness
-- [ ] T030 [US2] Update `README.md` with the interactions section only:
+- [X] T030 [US2] Update `README.md` with the interactions section only:
   sorting/filtering/selection, no-JS fallback, and theme persistence behavior
   (T039 merges the full reference)
 

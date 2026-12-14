@@ -60,6 +60,7 @@ RSpec/DescribeClass:
     - "spec/integration/**/*"
     - "spec/package_metrics/gemspec_spec.rb"
     - "spec/package_metrics/public_api_spec.rb"
+    - "spec/package_metrics/report/html/accessibility_spec.rb"
 
 RSpec/Output:
   Exclude:

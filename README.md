@@ -227,6 +227,24 @@ displayed literally.
 The empty scope keeps the `no Ruby files found in scope` warning on `stderr` and
 still writes a valid report stating that no packages were analyzed.
 
+Inside the page:
+
+- **Diagram** — every package is plotted on the `A × I` main sequence; marker
+  shapes and the legend distinguish the zones of pain, uselessness, and adequate
+  design.
+- **Sorting and filtering** — clicking a column header sorts the table (a new
+  column starts ascending; clicking the active column toggles the direction).
+  The name and zone filters narrow the rows and show how many are visible.
+- **Package details** — selecting a package from the table, diagram, ranking, or
+  a related link fills the details section with its metrics, threshold statuses,
+  dependencies, and dependents, and updates the `#pkg-NNNN` fragment.
+- **Theme** — the header button switches between light and dark; the choice is
+  remembered in the browser (`localStorage`) and the page opens in light when no
+  choice is stored.
+- **No scripts** — the overview, metadata, ranking, diagram, complete metrics
+  table, and skipped files are rendered in the markup, so they remain readable
+  when JavaScript is unavailable; the details section then shows its guidance.
+
 ## Configuration
 
 Create a `.package_metrics.yml` file at the project root (or pass `--config FILE`):

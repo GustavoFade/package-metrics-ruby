@@ -78,6 +78,13 @@ RSpec.describe PackageMetrics::Report::HtmlExporter do
     expect(html).to include("&quot;schema_version&quot;").or include('"schema_version"')
   end
 
+  it "writes sorting data that matches the displayed two-decimal cells" do
+    expect(html).to include('data-a="0.00"')
+    expect(html).to include("<td>0.00</td>")
+    expect(html).to include('data-i="0.50"')
+    expect(html).to include("<td>0.50</td>")
+  end
+
   context "with an empty analysis" do
     let(:packages) { [] }
 

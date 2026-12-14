@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "package_metrics/report/html/chart_point"
+
 module PackageMetrics
   module Report
     module Html
@@ -22,7 +24,7 @@ module PackageMetrics
         CELL_DECIMALS = 2
         FULL_DECIMALS = 4
 
-        attr_reader :package, :id, :dependencies, :dependents
+        attr_reader :package, :id, :point, :dependencies, :dependents
 
         def self.id_for(index)
           format(ID_FORMAT, index + 1)
@@ -33,6 +35,7 @@ module PackageMetrics
           @id = self.class.id_for(index)
           @statuses = statuses
           @name_to_id = name_to_id
+          @point = ChartPoint.call(package)
           @dependencies = links(package.dependencies)
           @dependents = links(package.dependents)
           freeze
