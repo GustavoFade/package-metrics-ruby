@@ -125,6 +125,8 @@ lib/package_metrics/
 - **YAGNI**: speculative abstractions and layers without concrete use
   **MUST NOT** be created.
 - All code **MUST** pass RuboCop with no offenses.
+- Public API documentation **MUST** use YARD docstrings (`@param`, `@return`,
+  `@raise`, `@yield`, `@since`); use the `yard-documentation` skill.
 - When reviewing/refactoring, use the `clean-code` skill.
 
 ## 7. Tests
@@ -218,6 +220,7 @@ Skills live in `.claude/skills/`; invoke them when the task matches:
 | `clean-code` | Reviewing/refactoring code, names, method size, smells |
 | `ruby-performance` | Profiling, measuring, reducing allocations, tuning GC/YJIT, N+1 |
 | `committing-changes` | Splitting changes, writing/reviewing commits, cleaning history, lint |
+| `yard-documentation` | Writing/reviewing YARD comments, tags, types, and generating docs |
 
 ## 13. Reference commands
 
