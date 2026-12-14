@@ -19,8 +19,8 @@ and [Chris Beams' seven rules](https://cbea.ms/git-commit/).
 
 ## Non-negotiables
 
-1. **English only** — commit messages are written in English, even though the
-   README, product text and reports are in Portuguese.
+1. **English only** — commit messages are written in English, following the
+   project-wide language rule for all artifacts.
 2. **Atomic** — one coherent, self-contained logical change per commit. It
    builds, tests pass, and it can be reverted on its own.
 3. **Semantic header** — `<type>(<scope>): <description>`. The type is
