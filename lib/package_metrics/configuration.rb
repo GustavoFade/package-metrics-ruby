@@ -9,11 +9,12 @@ module PackageMetrics
     DEFAULT_FILE = ".package_metrics.yml"
     GROUPINGS = %i[namespace file class].freeze
     THRESHOLD_KEYS = %i[distance afferent efferent].freeze
+    REPORT_KEYS = %w[title output].freeze
     FILE_KEYS = %w[paths exclude excludes grouping thresholds report fail_above_distance].freeze
     HASH_KEYS = %w[grouping exclude excludes thresholds fail_above_distance].freeze
 
     attr_reader :paths, :excludes, :grouping, :thresholds, :fail_above_distance,
-                :warnings, :config_path
+                :warnings, :config_path, :report_title, :report_output
 
     def self.default
       new
@@ -60,17 +61,42 @@ module PackageMetrics
       unknown = normalized.keys - allowed_keys
       raise_unknown!(unknown) if strict && unknown.any?
 
-      new(
+      new(**mapping_attributes(normalized, unknown: unknown, config_path: config_path))
+    end
+    private_class_method :from_mapping
+
+    def self.mapping_attributes(normalized, unknown:, config_path:)
+      report = report_values(normalized["report"])
+      {
         paths: Array(normalized["paths"]),
         excludes: Array(normalized["exclude"] || normalized["excludes"]),
         grouping: normalized["grouping"] || :namespace,
         thresholds: normalized["thresholds"] || {},
         fail_above_distance: normalized["fail_above_distance"],
-        warnings: unknown.map { |key| "unknown configuration key: #{key}" },
+        report_title: report[:title],
+        report_output: report[:output],
+        warnings: unknown.map { |key| "unknown configuration key: #{key}" } + report[:warnings],
         config_path: config_path
-      )
+      }
     end
-    private_class_method :from_mapping
+    private_class_method :mapping_attributes
+
+    def self.report_values(raw)
+      return { title: nil, output: nil, warnings: [] } if raw.nil?
+      unless raw.is_a?(Hash)
+        raise ConfigurationError, "invalid configuration: report must be a mapping"
+      end
+
+      data = raw.transform_keys(&:to_s)
+      {
+        title: data["title"],
+        output: data["output"],
+        warnings: (data.keys - REPORT_KEYS).map do |key|
+          "unknown report configuration key: #{key}"
+        end
+      }
+    end
+    private_class_method :report_values
 
     def self.raise_unknown!(unknown)
       raise ConfigurationError, "unknown configuration key: #{unknown.first}"
@@ -79,13 +105,16 @@ module PackageMetrics
 
     def initialize(
       paths: [], excludes: [], grouping: :namespace, thresholds: {},
-      fail_above_distance: nil, warnings: [], config_path: nil
+      fail_above_distance: nil, report_title: nil, report_output: nil,
+      warnings: [], config_path: nil
     )
       @paths = Array(paths).map(&:to_s).freeze
       @excludes = Array(excludes).flatten.map(&:to_s).freeze
       @grouping = normalize_grouping(grouping)
       @thresholds = normalize_thresholds(thresholds).freeze
       @fail_above_distance = normalize_distance(fail_above_distance, "fail_above_distance")
+      @report_title = normalize_report_value(report_title, "report title")
+      @report_output = normalize_report_value(report_output, "report output")
       @warnings = Array(warnings).freeze
       @config_path = config_path
       validate_path_entries!
@@ -103,6 +132,8 @@ module PackageMetrics
         grouping: overrides[:grouping] || grouping,
         thresholds: thresholds.merge(present_thresholds(overrides[:thresholds])),
         fail_above_distance: fail_above_distance_override(overrides),
+        report_title: report_title,
+        report_output: report_output,
         warnings: warnings,
         config_path: config_path
       }
@@ -179,6 +210,15 @@ module PackageMetrics
       end
 
       value
+    end
+
+    def normalize_report_value(value, name)
+      return nil if value.nil?
+
+      text = value.is_a?(String) ? value.strip : ""
+      raise ConfigurationError, "#{name} cannot be empty" if text.empty?
+
+      text
     end
 
     def validate_path_entries!

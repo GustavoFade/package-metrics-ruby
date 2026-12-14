@@ -85,6 +85,7 @@ Dir.mktmpdir("package_metrics_bench") do |root|
   result = build_result(types, edges)
 
   puts "Synthetic project: #{FILE_COUNT} files / #{FILE_COUNT} packages"
+  puts "HTML report size: #{PackageMetrics::Report::HtmlExporter.call(result).bytesize} bytes"
   puts
 
   Benchmark.ips do |x|
@@ -98,6 +99,9 @@ Dir.mktmpdir("package_metrics_bench") do |root|
       PackageMetrics::Report::Summary.call(result)
       PackageMetrics::Report::JsonExporter.call(result)
       PackageMetrics::Report::CsvExporter.call(result)
+    end
+    x.report("html export (1000 packages)") do
+      PackageMetrics::Report::HtmlExporter.call(result)
     end
     x.report("end to end") { PackageMetrics.analyze(root) }
     x.compare!

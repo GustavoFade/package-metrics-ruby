@@ -24,6 +24,7 @@ RSpec.describe PackageMetrics::CLI do
     it "prints usage on stdout" do
       expect(run(["--help"])).to eq(0)
       expect(stdout.string).to include("package-metrics analyze")
+      expect(stdout.string).to include("html")
     end
   end
 
@@ -91,9 +92,54 @@ RSpec.describe PackageMetrics::CLI do
       expect(stdout.string).to be_empty
     end
 
-    it "rejects the html format with the scope message" do
-      expect(run(["analyze", lib_path, "--format", "html"])).to eq(2)
-      expect(stderr.string).to include("html format is not part of this delivery")
+    it "writes the default HTML report destination" do
+      expect(run(["analyze", lib_path, "--format", "html"])).to eq(0)
+      report = File.read("tmp/package_metrics/report.html")
+
+      expect(report).to match(/\A<!doctype html>/i)
+      expect(report).to include("CleanLayers::Domain")
+      expect(stdout.string).to be_empty
+    end
+
+    it "writes the HTML report to stdout with --output -" do
+      expect(run(["analyze", lib_path, "--format", "html", "--output", "-"])).to eq(0)
+      expect(stdout.string).to match(/\A<!doctype html>/i)
+      expect(stdout.string).to include("PackageMetrics — Architecture report")
+    end
+
+    it "writes a valid HTML report for an empty scope" do
+      empty_path = project_fixture("empty_scope").to_s
+
+      expect(run(["analyze", empty_path, "--format", "html"])).to eq(0)
+      expect(stderr.string).to include("no Ruby files found in scope")
+      expect(File.read("tmp/package_metrics/report.html"))
+        .to include("No packages were analyzed.")
+    end
+
+    it "accepts --report-title for the HTML report" do
+      run(["analyze", lib_path, "--format", "html", "--output", "-",
+           "--report-title", "Custom title"])
+
+      expect(stdout.string).to include("<title>Custom title</title>")
+    end
+
+    it "rejects an empty --report-title" do
+      exit_code = run(["analyze", lib_path, "--format", "html", "--output", "-",
+                       "--report-title", ""])
+
+      expect(exit_code).to eq(2)
+      expect(stderr.string).to include("report title cannot be empty")
+    end
+
+    it "reports an unwritable destination cleanly for every format" do
+      File.write("blocker", "not a directory")
+      destination = File.join(Dir.pwd, "blocker", "report.html")
+
+      expect(run(["analyze", lib_path, "--format", "html", "--output", destination])).to eq(2)
+      expect(run(["analyze", lib_path, "--format", "json", "--output", destination])).to eq(2)
+
+      expect(stderr.string.scan("cannot write #{destination}").length).to eq(2)
+      expect(stderr.string).not_to include("from ")
     end
 
     it "rejects an unknown format" do
@@ -221,6 +267,30 @@ RSpec.describe PackageMetrics::CLI do
     it "rejects an unknown grouping level" do
       expect(run(["analyze", "lib", "--grouping", "galaxy"])).to eq(2)
       expect(stderr.string).to include("grouping")
+    end
+
+    it "uses report.title and report.output from the file" do
+      File.write(
+        ".package_metrics.yml",
+        "paths:\n  - lib\nreport:\n  title: From file\n  output: configured.html\n"
+      )
+
+      expect(run(["analyze", "--format", "html"])).to eq(0)
+      expect(File.read("configured.html")).to include("<title>From file</title>")
+    end
+
+    it "lets the CLI override report.title and report.output" do
+      File.write(
+        ".package_metrics.yml",
+        "paths:\n  - lib\nreport:\n  title: From file\n  output: configured.html\n"
+      )
+
+      exit_code = run(["analyze", "--format", "html", "--report-title", "Override",
+                       "--output", "override.html"])
+
+      expect(exit_code).to eq(0)
+      expect(File.read("override.html")).to include("<title>Override</title>")
+      expect(File).not_to exist("configured.html")
     end
   end
 

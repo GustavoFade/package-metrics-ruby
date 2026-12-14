@@ -16,6 +16,9 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir[
     "lib/**/*.rb",
+    "lib/**/*.erb",
+    "lib/**/*.css",
+    "lib/**/*.js",
     "bin/*",
     "README.md",
     "AGENT.md",

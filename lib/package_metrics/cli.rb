@@ -5,6 +5,7 @@ require "optparse"
 
 require "package_metrics/analysis"
 require "package_metrics/report/csv_exporter"
+require "package_metrics/report/html_exporter"
 require "package_metrics/report/json_exporter"
 require "package_metrics/report/summary"
 
@@ -14,7 +15,9 @@ module PackageMetrics
   class CLI
     VERSION_FLAGS = %w[--version -v].freeze
     HELP_FLAGS = %w[--help -h].freeze
-    FORMATS = { "summary" => :summary, "json" => :json, "csv" => :csv }.freeze
+    FORMATS = {
+      "summary" => :summary, "json" => :json, "csv" => :csv, "html" => :html
+    }.freeze
     DEFAULT_OUTPUT = "tmp/package_metrics/report.%<format>s"
     EXIT_SUCCESS = 0
     EXIT_GATE_VIOLATION = 1
@@ -46,6 +49,7 @@ module PackageMetrics
       return print_version if @version_requested
 
       configuration = effective_configuration(options)
+      options[:report_title] ||= configuration.report_title
       warn_configuration(configuration)
 
       if configuration.paths.empty?
@@ -53,7 +57,8 @@ module PackageMetrics
       end
 
       report_result(
-        PackageMetrics.analyze(configuration.paths, config: configuration), options
+        PackageMetrics.analyze(configuration.paths, config: configuration),
+        configuration, options
       )
     rescue OptionParser::ParseError, PackageMetrics::Error => e
       usage_error(e.message)
@@ -71,6 +76,7 @@ module PackageMetrics
         paths: [],
         format: :summary,
         output: nil,
+        report_title: nil,
         thresholds: {},
         fail_above_distance: nil,
         show_thresholds: false,
@@ -91,11 +97,14 @@ module PackageMetrics
     end
 
     def add_output_options(parser, options)
-      parser.on("--format FORMAT", "summary (default), json, or csv") do |format|
+      parser.on("--format FORMAT", "summary (default), json, csv, or html") do |format|
         options[:format] = parse_format(format)
       end
       parser.on("--output FILE", "Destination file; - writes to stdout") do |file|
         options[:output] = file
+      end
+      parser.on("--report-title TITLE", "Title of the HTML report") do |title|
+        options[:report_title] = validate_report_title(title)
       end
     end
 
@@ -137,11 +146,7 @@ module PackageMetrics
     def parse_format(format)
       return FORMATS.fetch(format) if FORMATS.key?(format)
 
-      if format == "html"
-        raise ConfigurationError, "html format is not part of this delivery; use json or csv"
-      end
-
-      raise ConfigurationError, "unsupported format: #{format}; use json or csv"
+      raise ConfigurationError, "unsupported format: #{format}; use summary, json, csv, or html"
     end
 
     def validate_distance(value, flag)
@@ -156,6 +161,12 @@ module PackageMetrics
       raise ConfigurationError, "#{flag} must be a non-negative integer" if value.negative?
 
       value
+    end
+
+    def validate_report_title(title)
+      raise ConfigurationError, "report title cannot be empty" if title.strip.empty?
+
+      title
     end
 
     def parse_grouping(value)
@@ -202,18 +213,20 @@ module PackageMetrics
       thresholds
     end
 
-    def report_result(result, options)
+    def report_result(result, configuration, options)
       warn_skipped(result)
-      return warn_empty_scope if result.overview.package_count.zero?
+      empty_scope = result.overview.package_count.zero?
+      return warn_empty_scope if empty_scope && options[:format] != :html
 
-      write_main_output(result, options)
+      @stderr.puts "no Ruby files found in scope" if empty_scope
+      write_main_output(result, configuration, options)
       print_thresholds(result) if options[:show_thresholds]
       gate_exit(result, options)
     end
 
-    def write_main_output(result, options)
-      text = render(result, options[:format])
-      destination = destination_for(options)
+    def write_main_output(result, configuration, options)
+      text = render(result, options)
+      destination = destination_for(options, configuration)
 
       if destination.nil? || destination == "-"
         write_stdout(text)
@@ -222,19 +235,25 @@ module PackageMetrics
       end
     end
 
-    def render(result, format)
-      case format
+    def render(result, options)
+      case options[:format]
       when :json then Report::JsonExporter.call(result)
       when :csv then Report::CsvExporter.call(result)
+      when :html then Report::HtmlExporter.call(result, title: options[:report_title])
       else Report::Summary.call(result)
       end
     end
 
-    def destination_for(options)
+    def destination_for(options, configuration)
       return options[:output] if options[:output]
       return nil if options[:format] == :summary
+      return html_destination(configuration) if options[:format] == :html
 
       format(DEFAULT_OUTPUT, format: options[:format])
+    end
+
+    def html_destination(configuration)
+      configuration.report_output || format(DEFAULT_OUTPUT, format: :html)
     end
 
     def write_stdout(text)
@@ -246,6 +265,8 @@ module PackageMetrics
       directory = File.dirname(path)
       FileUtils.mkdir_p(directory) unless directory == "."
       File.write(path, text)
+    rescue SystemCallError => e
+      raise PackageMetrics::Error, "cannot write #{path}: #{e.message}"
     end
 
     def print_thresholds(result)
@@ -313,8 +334,9 @@ module PackageMetrics
                package-metrics --help
 
         Options:
-          --format FORMAT              summary (default), json, or csv
+          --format FORMAT              summary (default), json, csv, or html
           --output FILE                Destination file; - writes to stdout
+          --report-title TITLE         Title of the HTML report
           --config FILE                Configuration file (default .package_metrics.yml)
           --grouping LEVEL             namespace (default), file, or class
           --exclude GLOB               Adds an exclusion pattern (repeatable)
