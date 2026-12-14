@@ -25,5 +25,6 @@ Gem::Specification.new do |spec|
   spec.executables = ["package-metrics"]
   spec.require_paths = ["lib"]
 
+  spec.add_dependency "csv", ">= 3.0"
   spec.add_dependency "prism", "~> 1.0"
 end

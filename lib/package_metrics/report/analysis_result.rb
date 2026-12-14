@@ -6,6 +6,7 @@ require "package_metrics/report/metadata"
 require "package_metrics/report/overview"
 require "package_metrics/report/ranking"
 require "package_metrics/report/skipped_file"
+require "package_metrics/report/threshold_status"
 
 module PackageMetrics
   module Report
@@ -27,7 +28,7 @@ module PackageMetrics
           distance_threshold: metadata.thresholds[:distance]
         )
         @ranking = Ranking.call(@packages).freeze
-        @threshold_statuses = threshold_statuses.freeze
+        @threshold_statuses = build_statuses(threshold_statuses)
         @schema_version = SCHEMA_VERSION
         @tool_version = PackageMetrics::VERSION
         freeze
@@ -35,6 +36,14 @@ module PackageMetrics
 
       def package(name)
         @packages.find { |candidate| candidate.name == name }
+      end
+
+      private
+
+      def build_statuses(threshold_statuses)
+        return threshold_statuses.freeze unless threshold_statuses.empty?
+
+        ThresholdStatus.for_packages(@packages, @metadata.thresholds).freeze
       end
     end
   end

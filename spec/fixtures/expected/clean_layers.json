@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0",
+  "analysis": {
+    "paths": [
+      "lib"
+    ],
+    "grouping": "namespace",
+    "excludes": [],
+    "thresholds": {
+      "distance": null,
+      "afferent": null,
+      "efferent": null
+    },
+    "fail_above_distance": null
+  },
+  "overview": {
+    "package_count": 4,
+    "average_distance": 0.25,
+    "packages_above_distance": 0,
+    "skipped_file_count": 0,
+    "zone_counts": {
+      "pain": 0,
+      "uselessness": 0,
+      "adequate": 4
+    }
+  },
+  "packages": [
+    {
+      "name": "CleanLayers::Application",
+      "type_count": 1,
+      "abstract_type_count": 0,
+      "afferent_coupling": 1,
+      "efferent_coupling": 1,
+      "abstractness": 0.0,
+      "instability": 0.5,
+      "distance": 0.5,
+      "zone": "adequate",
+      "dependencies": [
+        "CleanLayers::Domain"
+      ],
+      "dependents": [
+        "CleanLayers::Presentation"
+      ]
+    },
+    {
+      "name": "CleanLayers::Domain",
+      "type_count": 2,
+      "abstract_type_count": 1,
+      "afferent_coupling": 2,
+      "efferent_coupling": 0,
+      "abstractness": 0.5,
+      "instability": 0.0,
+      "distance": 0.5,
+      "zone": "adequate",
+      "dependencies": [],
+      "dependents": [
+        "CleanLayers::Application",
+        "CleanLayers::Infrastructure"
+      ]
+    },
+    {
+      "name": "CleanLayers::Infrastructure",
+      "type_count": 1,
+      "abstract_type_count": 0,
+      "afferent_coupling": 0,
+      "efferent_coupling": 1,
+      "abstractness": 0.0,
+      "instability": 1.0,
+      "distance": 0.0,
+      "zone": "adequate",
+      "dependencies": [
+        "CleanLayers::Domain"
+      ],
+      "dependents": []
+    },
+    {
+      "name": "CleanLayers::Presentation",
+      "type_count": 1,
+      "abstract_type_count": 0,
+      "afferent_coupling": 0,
+      "efferent_coupling": 1,
+      "abstractness": 0.0,
+      "instability": 1.0,
+      "distance": 0.0,
+      "zone": "adequate",
+      "dependencies": [
+        "CleanLayers::Application"
+      ],
+      "dependents": []
+    }
+  ],
+  "ranking": [
+    "CleanLayers::Application",
+    "CleanLayers::Domain",
+    "CleanLayers::Infrastructure",
+    "CleanLayers::Presentation"
+  ],
+  "skipped_files": [],
+  "threshold_statuses": [
+    {
+      "package": "CleanLayers::Application",
+      "metric": "distance",
+      "limit": null,
+      "value": 0.5,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Application",
+      "metric": "afferent",
+      "limit": null,
+      "value": 1,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Application",
+      "metric": "efferent",
+      "limit": null,
+      "value": 1,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Domain",
+      "metric": "distance",
+      "limit": null,
+      "value": 0.5,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Domain",
+      "metric": "afferent",
+      "limit": null,
+      "value": 2,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Domain",
+      "metric": "efferent",
+      "limit": null,
+      "value": 0,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Infrastructure",
+      "metric": "distance",
+      "limit": null,
+      "value": 0.0,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Infrastructure",
+      "metric": "afferent",
+      "limit": null,
+      "value": 0,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Infrastructure",
+      "metric": "efferent",
+      "limit": null,
+      "value": 1,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Presentation",
+      "metric": "distance",
+      "limit": null,
+      "value": 0.0,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Presentation",
+      "metric": "afferent",
+      "limit": null,
+      "value": 0,
+      "status": "not_configured"
+    },
+    {
+      "package": "CleanLayers::Presentation",
+      "metric": "efferent",
+      "limit": null,
+      "value": 1,
+      "status": "not_configured"
+    }
+  ]
+}

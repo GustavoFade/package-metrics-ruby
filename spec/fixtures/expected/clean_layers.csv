@@ -1,0 +1,5 @@
+package,type_count,abstract_type_count,afferent_coupling,efferent_coupling,abstractness,instability,distance,zone,dependencies,dependents,distance_status,afferent_status,efferent_status
+CleanLayers::Application,1,0,1,1,0.0000,0.5000,0.5000,adequate,CleanLayers::Domain,CleanLayers::Presentation,not_configured,not_configured,not_configured
+CleanLayers::Domain,2,1,2,0,0.5000,0.0000,0.5000,adequate,,CleanLayers::Application;CleanLayers::Infrastructure,not_configured,not_configured,not_configured
+CleanLayers::Infrastructure,1,0,0,1,0.0000,1.0000,0.0000,adequate,CleanLayers::Domain,,not_configured,not_configured,not_configured
+CleanLayers::Presentation,1,0,0,1,0.0000,1.0000,0.0000,adequate,CleanLayers::Application,,not_configured,not_configured,not_configured

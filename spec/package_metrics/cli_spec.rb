@@ -2,6 +2,8 @@
 
 require "spec_helper"
 require "stringio"
+require "tmpdir"
+require "json"
 
 RSpec.describe PackageMetrics::CLI do
   let(:stdout) { StringIO.new }
@@ -58,6 +60,82 @@ RSpec.describe PackageMetrics::CLI do
     it "exits with 2 when no paths are given" do
       expect(run(["analyze"])).to eq(2)
       expect(stderr.string).to include("no paths")
+    end
+  end
+
+  describe "exports" do
+    let(:lib_path) { project_fixture("clean_layers").join("lib").to_s }
+
+    around do |example|
+      Dir.mktmpdir { |dir| Dir.chdir(dir) { example.run } }
+    end
+
+    it "writes JSON to stdout with --output -" do
+      expect(run(["analyze", lib_path, "--format", "json", "--output", "-"])).to eq(0)
+      expect(JSON.parse(stdout.string)["schema_version"]).to eq("1.0")
+    end
+
+    it "writes CSV to a file, creating missing parent directories" do
+      destination = File.join(Dir.pwd, "custom", "dir", "report.csv")
+
+      expect(
+        run(["analyze", lib_path, "--format", "csv", "--output", destination])
+      ).to eq(0)
+      expect(File).to exist(destination)
+      expect(File.read(destination).lines.first).to start_with("package,type_count")
+    end
+
+    it "writes the default destination for exports" do
+      expect(run(["analyze", lib_path, "--format", "json"])).to eq(0)
+      expect(File).to exist("tmp/package_metrics/report.json")
+      expect(stdout.string).to be_empty
+    end
+
+    it "rejects the html format with the scope message" do
+      expect(run(["analyze", lib_path, "--format", "html"])).to eq(2)
+      expect(stderr.string).to include("html format is not part of this delivery")
+    end
+
+    it "rejects an unknown format" do
+      expect(run(["analyze", lib_path, "--format", "xml"])).to eq(2)
+      expect(stderr.string).to include("unsupported format")
+    end
+  end
+
+  describe "thresholds and the CI gate" do
+    let(:lib_path) { project_fixture("clean_layers").join("lib").to_s }
+
+    it "exits with 1 when a package exceeds --fail-above-distance" do
+      expect(run(["analyze", lib_path, "--fail-above-distance", "0.4"])).to eq(1)
+    end
+
+    it "exits with 0 when no package exceeds --fail-above-distance" do
+      expect(run(["analyze", lib_path, "--fail-above-distance", "0.6"])).to eq(0)
+    end
+
+    it "reports Ca and Ce thresholds without changing the exit code" do
+      exit_code = run(
+        ["analyze", lib_path, "--threshold-afferent", "0", "--threshold-efferent", "0"]
+      )
+
+      expect(exit_code).to eq(0)
+    end
+
+    it "prints the effective thresholds and per-package status" do
+      run(
+        ["analyze", lib_path, "--thresholds", "--threshold-distance", "0.7",
+         "--threshold-afferent", "20", "--threshold-efferent", "20"]
+      )
+
+      expect(stdout.string).to include("Thresholds:")
+      expect(stdout.string).to include("distance: 0.7")
+      expect(stdout.string).to include("CleanLayers::Domain")
+      expect(stdout.string).to include("not_configured").or include("ok")
+    end
+
+    it "validates threshold ranges" do
+      expect(run(["analyze", lib_path, "--threshold-distance", "2.0"])).to eq(2)
+      expect(stderr.string).to include("distance threshold")
     end
   end
 

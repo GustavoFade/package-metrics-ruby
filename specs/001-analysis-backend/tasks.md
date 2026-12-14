@@ -150,23 +150,23 @@ confirm `Ca`/`Ce` thresholds never change the exit code.
 
 ### Tests for User Story 2 (write first, observe failing)
 
-- [ ] T066 [P] [US2] Create `spec/package_metrics/report/threshold_status_spec.rb` covering `ok`, `exceeded`, `not_configured` and `value > limit` semantics for distance/afferent/efferent
-- [ ] T067 [P] [US2] Create `spec/package_metrics/report/json_exporter_spec.rb` asserting the exact contracts/report-data.md shape: `schema_version`, `tool_version`, `analysis`, `overview`, sorted `packages`, name-only `ranking`, `skipped_files`, and the root `threshold_statuses` array (distinct from `analysis.thresholds`); null thresholds; 4-decimal numbers; no timestamps or absolute paths
-- [ ] T068 [P] [US2] Create `spec/package_metrics/report/csv_exporter_spec.rb` asserting the 14-column header, sorted rows, 4-decimal metrics, `;`-separated sorted lists, `not_configured` statuses, and RFC 4180 quoting of names containing commas/quotes
-- [ ] T069 [P] [US2] Extend `spec/package_metrics/report/analysis_result_spec.rb` for `threshold_statuses`, `overview.packages_above_distance`, and `fail_above_distance` metadata
-- [ ] T070 [US2] Extend `spec/package_metrics/cli_spec.rb` for `--format json|csv`, `--output -` and file destinations, creation of missing parent directories for the default `tmp/package_metrics/report.<format>`, `--fail-above-distance` exit 0/1, `--threshold-distance`/`--threshold-afferent`/`--threshold-efferent`, `--thresholds` output, and `--format html` → exit 2 with the scope message
-- [ ] T071 [P] [US2] Create `spec/integration/cli_end_to_end_spec.rb` with `Open3` for the full CLI flow and golden-file comparison of `clean_layers` JSON/CSV (hand-compute expected values from the fixture and write `spec/fixtures/expected/clean_layers.json` — using the root `threshold_statuses` key — and `.csv` first), plus a run-twice determinism assertion
+- [X] T066 [P] [US2] Create `spec/package_metrics/report/threshold_status_spec.rb` covering `ok`, `exceeded`, `not_configured` and `value > limit` semantics for distance/afferent/efferent
+- [X] T067 [P] [US2] Create `spec/package_metrics/report/json_exporter_spec.rb` asserting the exact contracts/report-data.md shape: `schema_version`, `tool_version`, `analysis`, `overview`, sorted `packages`, name-only `ranking`, `skipped_files`, and the root `threshold_statuses` array (distinct from `analysis.thresholds`); null thresholds; 4-decimal numbers; no timestamps or absolute paths
+- [X] T068 [P] [US2] Create `spec/package_metrics/report/csv_exporter_spec.rb` asserting the 14-column header, sorted rows, 4-decimal metrics, `;`-separated sorted lists, `not_configured` statuses, and RFC 4180 quoting of names containing commas/quotes
+- [X] T069 [P] [US2] Extend `spec/package_metrics/report/analysis_result_spec.rb` for `threshold_statuses`, `overview.packages_above_distance`, and `fail_above_distance` metadata
+- [X] T070 [US2] Extend `spec/package_metrics/cli_spec.rb` for `--format json|csv`, `--output -` and file destinations, creation of missing parent directories for the default `tmp/package_metrics/report.<format>`, `--fail-above-distance` exit 0/1, `--threshold-distance`/`--threshold-afferent`/`--threshold-efferent`, `--thresholds` output, and `--format html` → exit 2 with the scope message
+- [X] T071 [P] [US2] Create `spec/integration/cli_end_to_end_spec.rb` with `Open3` for the full CLI flow and golden-file comparison of `clean_layers` JSON/CSV (hand-compute expected values from the fixture and write `spec/fixtures/expected/clean_layers.json` — using the root `threshold_statuses` key — and `.csv` first), plus a run-twice determinism assertion
 
 ### Implementation for User Story 2
 
-- [ ] T072 [P] [US2] Implement `lib/package_metrics/report/threshold_status.rb` (per package and configured metric)
-- [ ] T073 [US2] Extend `lib/package_metrics/report/analysis_result.rb` and `lib/package_metrics/report/overview.rb` with `threshold_statuses`, `packages_above_distance`, and gate metadata
-- [ ] T074 [P] [US2] Implement `lib/package_metrics/report/json_exporter.rb` as a pure function over `AnalysisResult`, emitting the root `threshold_statuses` array
-- [ ] T075 [P] [US2] Implement `lib/package_metrics/report/csv_exporter.rb` using stdlib `CSV` with RFC 4180 quoting
-- [ ] T076 [US2] Extend `lib/package_metrics/cli.rb` with `--format`, `--output` (`-` = stdout, default `tmp/package_metrics/report.<format>`, creating parent directories), threshold options, `--thresholds`, `--fail-above-distance` gate returning exit 1, and `html` rejection with exit 2
-- [ ] T077 [US2] Emit skipped-file, empty-scope, and informational threshold output on the correct streams in `lib/package_metrics/cli.rb` and `lib/package_metrics/report/summary.rb`
-- [ ] T078 [US2] Regenerate/verify `spec/fixtures/expected/clean_layers.json` and `.csv` against the hand calculation and contract, keeping `schema_version` `"1.0"`
-- [ ] T079 [US2] Run `bundle exec rspec spec/package_metrics/report spec/package_metrics/cli_spec.rb spec/integration/cli_end_to_end_spec.rb` and fix failures until the US2 independent test passes
+- [X] T072 [P] [US2] Implement `lib/package_metrics/report/threshold_status.rb` (per package and configured metric)
+- [X] T073 [US2] Extend `lib/package_metrics/report/analysis_result.rb` and `lib/package_metrics/report/overview.rb` with `threshold_statuses`, `packages_above_distance`, and gate metadata
+- [X] T074 [P] [US2] Implement `lib/package_metrics/report/json_exporter.rb` as a pure function over `AnalysisResult`, emitting the root `threshold_statuses` array
+- [X] T075 [P] [US2] Implement `lib/package_metrics/report/csv_exporter.rb` using stdlib `CSV` with RFC 4180 quoting
+- [X] T076 [US2] Extend `lib/package_metrics/cli.rb` with `--format`, `--output` (`-` = stdout, default `tmp/package_metrics/report.<format>`, creating parent directories), threshold options, `--thresholds`, `--fail-above-distance` gate returning exit 1, and `html` rejection with exit 2
+- [X] T077 [US2] Emit skipped-file, empty-scope, and informational threshold output on the correct streams in `lib/package_metrics/cli.rb` and `lib/package_metrics/report/summary.rb`
+- [X] T078 [US2] Regenerate/verify `spec/fixtures/expected/clean_layers.json` and `.csv` against the hand calculation and contract, keeping `schema_version` `"1.0"`
+- [X] T079 [US2] Run `bundle exec rspec spec/package_metrics/report spec/package_metrics/cli_spec.rb spec/integration/cli_end_to_end_spec.rb` and fix failures until the US2 independent test passes
 
 **Checkpoint**: US1 and US2 both work independently.
 

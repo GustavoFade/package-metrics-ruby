@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "optparse"
 
 require "package_metrics/analysis"
+require "package_metrics/report/csv_exporter"
+require "package_metrics/report/json_exporter"
 require "package_metrics/report/summary"
 
 module PackageMetrics
@@ -11,6 +14,8 @@ module PackageMetrics
   class CLI
     VERSION_FLAGS = %w[--version -v].freeze
     HELP_FLAGS = %w[--help -h].freeze
+    FORMATS = { "summary" => :summary, "json" => :json, "csv" => :csv }.freeze
+    DEFAULT_OUTPUT = "tmp/package_metrics/report.%<format>s"
     EXIT_SUCCESS = 0
     EXIT_GATE_VIOLATION = 1
     EXIT_USAGE = 2
@@ -44,26 +49,190 @@ module PackageMetrics
         return usage_error("no paths provided; pass one or more paths to analyze")
       end
 
-      report_result(PackageMetrics.analyze(options[:paths]))
+      config = analysis_config(options)
+      report_result(PackageMetrics.analyze(options[:paths], config: config), options)
     rescue OptionParser::ParseError, PackageMetrics::Error => e
       usage_error(e.message)
     end
 
     def parse_analyze_options(argv)
-      parser = OptionParser.new do |options|
-        options.banner = "Usage: package-metrics analyze [PATHS...] [options]"
-        options.on("--version", "Prints the gem version") { @version_requested = true }
-        options.on("-h", "--help", "Prints this help") { @help_requested = true }
-      end
-      { paths: parser.parse(argv) }
+      options = default_options
+      parser = build_parser(options)
+      options[:paths] = parser.parse(argv)
+      options
     end
 
-    def report_result(result)
+    def default_options
+      {
+        paths: [],
+        format: :summary,
+        output: nil,
+        thresholds: {},
+        fail_above_distance: nil,
+        show_thresholds: false
+      }
+    end
+
+    def build_parser(options)
+      OptionParser.new do |parser|
+        parser.banner = "Usage: package-metrics analyze [PATHS...] [options]"
+        add_output_options(parser, options)
+        add_threshold_options(parser, options)
+        add_meta_options(parser)
+      end
+    end
+
+    def add_output_options(parser, options)
+      parser.on("--format FORMAT", "summary (default), json, or csv") do |format|
+        options[:format] = parse_format(format)
+      end
+      parser.on("--output FILE", "Destination file; - writes to stdout") do |file|
+        options[:output] = file
+      end
+    end
+
+    def add_threshold_options(parser, options)
+      parser.on("--threshold-distance N", Float, "Informational distance threshold") do |value|
+        options[:thresholds][:distance] = validate_distance(value, "--threshold-distance")
+      end
+      parser.on("--threshold-afferent N", Integer, "Informational Ca threshold") do |value|
+        options[:thresholds][:afferent] = validate_coupling(value, "--threshold-afferent")
+      end
+      parser.on("--threshold-efferent N", Integer, "Informational Ce threshold") do |value|
+        options[:thresholds][:efferent] = validate_coupling(value, "--threshold-efferent")
+      end
+      parser.on("--fail-above-distance N", Float, "Exits 1 above the distance") do |value|
+        options[:fail_above_distance] = validate_distance(value, "--fail-above-distance")
+      end
+      parser.on("--thresholds", "Prints the effective thresholds and statuses") do
+        options[:show_thresholds] = true
+      end
+    end
+
+    def add_meta_options(parser)
+      parser.on("--version", "Prints the gem version") { @version_requested = true }
+      parser.on("-h", "--help", "Prints this help") { @help_requested = true }
+    end
+
+    def parse_format(format)
+      return FORMATS.fetch(format) if FORMATS.key?(format)
+
+      if format == "html"
+        raise ConfigurationError, "html format is not part of this delivery; use json or csv"
+      end
+
+      raise ConfigurationError, "unsupported format: #{format}; use json or csv"
+    end
+
+    def validate_distance(value, flag)
+      unless value.between?(0.0, 1.0)
+        raise ConfigurationError, "distance threshold must be between 0.0 and 1.0 (#{flag})"
+      end
+
+      value
+    end
+
+    def validate_coupling(value, flag)
+      raise ConfigurationError, "#{flag} must be a non-negative integer" if value.negative?
+
+      value
+    end
+
+    def analysis_config(options)
+      config = {}
+      thresholds = effective_thresholds(options)
+      config[:thresholds] = thresholds unless thresholds.empty?
+      config[:fail_above_distance] = options[:fail_above_distance] if options[:fail_above_distance]
+      config
+    end
+
+    def effective_thresholds(options)
+      thresholds = options[:thresholds].dup
+      thresholds[:distance] = options[:fail_above_distance] if options[:fail_above_distance]
+      thresholds
+    end
+
+    def report_result(result, options)
       warn_skipped(result)
       return warn_empty_scope if result.overview.package_count.zero?
 
-      @stdout.puts Report::Summary.call(result)
-      EXIT_SUCCESS
+      write_main_output(result, options)
+      print_thresholds(result) if options[:show_thresholds]
+      gate_exit(result, options)
+    end
+
+    def write_main_output(result, options)
+      text = render(result, options[:format])
+      destination = destination_for(options)
+
+      if destination.nil? || destination == "-"
+        write_stdout(text)
+      else
+        write_file(destination, text)
+      end
+    end
+
+    def render(result, format)
+      case format
+      when :json then Report::JsonExporter.call(result)
+      when :csv then Report::CsvExporter.call(result)
+      else Report::Summary.call(result)
+      end
+    end
+
+    def destination_for(options)
+      return options[:output] if options[:output]
+      return nil if options[:format] == :summary
+
+      format(DEFAULT_OUTPUT, format: options[:format])
+    end
+
+    def write_stdout(text)
+      @stdout.write(text)
+      @stdout.write("\n") unless text.end_with?("\n")
+    end
+
+    def write_file(path, text)
+      directory = File.dirname(path)
+      FileUtils.mkdir_p(directory) unless directory == "."
+      File.write(path, text)
+    end
+
+    def print_thresholds(result)
+      @stdout.puts "Thresholds:"
+      @stdout.puts "  #{thresholds_line(result.metadata.thresholds)}"
+      @stdout.puts
+      @stdout.puts "Package                      Metric        Value    Limit  Status"
+      result.threshold_statuses.each { |status| @stdout.puts status_line(status) }
+    end
+
+    def thresholds_line(thresholds)
+      %i[distance afferent efferent]
+        .map { |metric| "#{metric}: #{display_threshold(thresholds[metric])}" }
+        .join("   ")
+    end
+
+    def status_line(status)
+      format(
+        "%-28s %-10s %8s %8s  %s",
+        status.package_name, status.metric, display_value(status.value),
+        display_threshold(status.limit), status.status
+      )
+    end
+
+    def display_threshold(value)
+      value.nil? ? "not configured" : value.to_s
+    end
+
+    def display_value(value)
+      value.is_a?(Float) ? format("%.4f", value) : value.to_s
+    end
+
+    def gate_exit(result, options)
+      return EXIT_SUCCESS unless options[:fail_above_distance]
+      return EXIT_SUCCESS unless result.overview.packages_above_distance.positive?
+
+      EXIT_GATE_VIOLATION
     end
 
     def warn_skipped(result)
@@ -94,8 +263,15 @@ module PackageMetrics
                package-metrics --help
 
         Options:
-          --version   Prints the gem version
-          -h, --help  Prints this help
+          --format FORMAT              summary (default), json, or csv
+          --output FILE                Destination file; - writes to stdout
+          --threshold-distance N       Informational distance threshold
+          --threshold-afferent N       Informational Ca threshold
+          --threshold-efferent N       Informational Ce threshold
+          --fail-above-distance N      Exits 1 when any package exceeds the distance
+          --thresholds                 Prints the effective thresholds and statuses
+          --version                    Prints the gem version
+          -h, --help                   Prints this help
       HELP
     end
 
