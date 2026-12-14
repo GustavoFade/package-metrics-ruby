@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "package_metrics"
+require "fileutils"
 require "pathname"
 
 require "factory_bot"
