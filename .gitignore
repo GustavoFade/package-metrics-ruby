@@ -1,0 +1,80 @@
+# --- Ruby / Bundler ---------------------------------------------------------
+/.bundle/
+/vendor/bundle/
+/pkg/
+*.gem
+*.rbc
+/.yardoc/
+/_yardoc/
+/doc/
+/coverage/
+/spec/reports/
+/spec/examples.txt
+
+# Gemfile.lock is intentionally versioned: the constitution pins dependencies
+# and CI must use the same versions as local development (Principle VII).
+
+# --- Analysis output --------------------------------------------------------
+/tmp/
+
+# --- Logs and runtime artifacts ---------------------------------------------
+/log/
+*.log
+*.pid
+*.seed
+
+# --- Secrets and local environment ------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.dist
+.envrc
+config/master.key
+config/credentials/*.key
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+
+# --- Python (Claude Code hooks) ---------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node tooling (optional: commitlint) ------------------------------------
+/node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Docker local overrides -------------------------------------------------
+docker-compose.override.yml
+
+# --- Claude Code local settings (personal, not shared) ----------------------
+.claude/settings.local.json
+
+# --- Ruby LSP (generated per-machine) ---------------------------------------
+.ruby-lsp/
+
+# --- Editors and OS ---------------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+.fleet/
+*.swp
+*.swo
+*~
+.byebug_history
+.pry_history
