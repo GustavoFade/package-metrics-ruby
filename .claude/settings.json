@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Glob|Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PROJECT_DIR}/.claude/hooks/protect_sensitive.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking sensitive files and commands",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
