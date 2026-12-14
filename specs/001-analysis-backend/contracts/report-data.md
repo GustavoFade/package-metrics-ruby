@@ -4,7 +4,7 @@
 
 This is the data contract (FR-010) consumed by the exports and the future
 frontend. It derives exclusively from `AnalysisResult` and contains **no**
-timestamp, absolute path, or unstable ordering.
+timestamp, environment-derived absolute path, or unstable ordering.
 
 ## JSON
 
@@ -63,7 +63,7 @@ timestamp, absolute path, or unstable ordering.
 |---|---|
 | `schema_version` | `"1.0"` in this feature; MAJOR on a break, MINOR on a compatible addition |
 | `tool_version` | `PackageMetrics::VERSION` |
-| `analysis.paths` | provided paths, relative, in the order of the effective configuration |
+| `analysis.paths` | provided paths, recorded as provided (not resolved to absolute paths), in the order of the effective configuration |
 | `analysis.grouping` | `namespace`, `file`, or `class` |
 | `analysis.excludes` | effective patterns, sorted |
 | `analysis.thresholds` | effective thresholds; `null` when not configured |
