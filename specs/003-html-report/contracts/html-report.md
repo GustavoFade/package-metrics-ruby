@@ -48,7 +48,7 @@ Section ids are part of the contract; all sections are always present.
 |---|---|
 | `#overview-packages` | `Overview.package_count` |
 | `#overview-average-distance` | `Overview.average_distance`, 4 decimals |
-| `#overview-above-threshold` | `Overview.packages_above_distance` |
+| `#overview-above-threshold` | `Overview.packages_above_distance` (`0` when no distance threshold is configured) |
 | `#overview-skipped` | `Overview.skipped_file_count` |
 | `#zone-counts` | One entry per zone with label, symbol, and count |
 
@@ -101,12 +101,15 @@ Rows:
 
 ```html
 <tr id="pkg-0001" class="package-row" data-name="SimpleApp::Billing"
-    data-ca="1" data-ce="1" data-a="0.0" data-i="0.5" data-d="0.5"
-    data-zone="adequate" data-distance-exceeded="false">
+    data-types="2" data-abstract-types="0" data-ca="1" data-ce="1" data-a="0.0"
+    data-i="0.5" data-d="0.5" data-zone="adequate"
+    data-distance-exceeded="false">
 ```
 
 - `data-*` values are locale-independent (`.` decimal separator, no thousands
-  separators) and used only for client-side sorting/filtering.
+  separators) and used only for client-side sorting/filtering. Numeric `data-*`
+  values use the same two-decimal values displayed in the cells (integers are
+  unformatted), so sorting agrees with what the user sees.
 - Ids are sequential over the package order: `pkg-0001`, `pkg-0002`, …
 - The distance threshold exceeded state is conveyed by text and symbol in the
   status badges, not only by the row class.
@@ -114,8 +117,13 @@ Rows:
   analyzed.`
 
 Sortable headers are `<button class="sort-button" data-sort="distance">D</button>`
-inside the `<th>`; the active header carries `aria-sort="ascending|descending"`.
-Default order is name ascending; each click toggles asc/desc.
+inside the `<th>`. The sortable columns are Package (`data-name`), Types
+(`data-types`), Abstract (`data-abstract-types`), Ca (`data-ca`), Ce (`data-ce`),
+A (`data-a`), I (`data-i`), D (`data-d`), and Zone (`data-zone`); the threshold
+status badges are not sortable. Default order is name ascending. The first click
+on a new column sorts ascending; clicking the active column toggles
+ascending/descending. The active header sets `aria-sort` to `ascending` or
+`descending`.
 
 Filter controls: `#package-filter` (labelled text input, case-insensitive
 substring on `data-name`) and `#zone-filter` (select: all, pain, uselessness,
@@ -147,7 +155,10 @@ Table of path, reason, and message, sorted by path. Empty state:
 
 `<script id="package-metrics-data" type="application/json">` contains the
 compact `Report::Payload` output, identical to the JSON export (schema `1.0`).
-Escaping: `<` → `<`, `>` → `>`, `&` → `&`, U+2028/U+2029 escaped.
+Escaping: `<`, `>`, `&`, U+2028, and U+2029 are written as the JSON escapes
+`\u003c`, `\u003e`, `\u0026`, `\u2028`, and `\u2029`. These escapes keep the
+block from terminating early and preserve the decoded values, so parsing the
+block yields a payload identical to the JSON export.
 The client script parses this block for the details section and related links.
 
 ## Client behavior (`report.js`)
@@ -195,7 +206,8 @@ no imports.
 ## Determinism and self-containment
 
 - Byte-identical output for the same input and configuration; `\n` line endings;
-  UTF-8; no timestamps, random ids, locale-dependent numbers, or absolute paths.
+  UTF-8; no timestamps, random ids, locale-dependent numbers, or environment-derived
+  absolute paths. Analyzed paths are recorded exactly as provided.
 - No `http://`, `https://`, `src=`, `@import`, external font, or network request.
 - Attribute and element order is fixed by the template and view models.
 - Golden file: `spec/fixtures/expected/clean_layers.html`, compared byte for

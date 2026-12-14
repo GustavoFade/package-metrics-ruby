@@ -11,8 +11,10 @@ package-metrics --version
 package-metrics --help
 ```
 
-`PATHS` are relative to the working directory. If omitted, the configuration
-file's `paths` are used; if neither exists, it is a usage error (code 2).
+`PATHS` are interpreted relative to the working directory unless given as
+absolute paths; either way they are recorded in the report exactly as provided.
+If omitted, the configuration file's `paths` are used; if neither exists, it is
+a usage error (code 2).
 
 ## Options
 
@@ -52,8 +54,10 @@ tmp/package_metrics/report.html   (default)
 - **stderr**: skipped-file warnings, empty-scope warnings, unknown configuration
   keys, and error messages.
 
-The HTML report is never mixed with the `--thresholds` table: the report goes to
-its destination, and the threshold table continues to print to stdout.
+When the primary output goes to a file, it is never mixed with the `--thresholds`
+table: the report/export stays in the file, and the threshold table prints to
+stdout. When `--output -` is combined with `--thresholds`, both are written to
+stdout — the primary output first, then the threshold table.
 
 ## Precedence
 
@@ -83,7 +87,7 @@ When no Ruby file is found:
 |---|---|
 | `0` | Success, including an empty scope (with a warning) |
 | `1` | `--fail-above-distance N` active and at least one package with `D > N` |
-| `2` | Usage error, invalid configuration, nonexistent path, empty title, unsupported format, or a destination that cannot be written |
+| `2` | Usage error, invalid configuration, nonexistent path, empty title, unsupported format, or a destination that cannot be written (any format) |
 
 `Ca`, `Ce`, and `thresholds.distance` thresholds without `--fail-above-distance`
 **never** change the exit code.

@@ -37,7 +37,9 @@ Single Ruby gem project: `lib/package_metrics/`, `spec/`, `bin/`,
 - [ ] T001 [P] Add a failing spec `spec/package_metrics/gemspec_spec.rb` that
   loads `package-metrics.gemspec` and asserts the packaged files list includes
   `lib/package_metrics/report/templates/report.html.erb`, `report.css`, and
-  `report.js`
+  `report.js`; create the three template files as placeholders (their content
+  arrives in T014, T015, and T027) so the packaged list is complete and US1 has
+  the assets it needs
 - [ ] T002 Update `package-metrics.gemspec` `spec.files` to include
   `lib/**/*.erb`, `lib/**/*.css`, and `lib/**/*.js` so T001 passes
 
@@ -54,13 +56,16 @@ Single Ruby gem project: `lib/package_metrics/`, `spec/`, `bin/`,
   hash and matches the values produced by `Report::JsonExporter.call(result)`
 - [ ] T004 Extract `Report::Payload` into `lib/package_metrics/report/payload.rb`
   from `lib/package_metrics/report/json_exporter.rb`, make the exporter delegate
-  to it, and keep `spec/fixtures/expected/clean_layers.json` byte-identical
+  to it, and keep `spec/fixtures/expected/clean_layers.json` byte-identical at
+  this step (the release version bump and golden regeneration happen in T036)
 - [ ] T005 [P] Add a failing spec
   `spec/package_metrics/report/html/escaping_spec.rb` covering `&`, `<`, `>`,
   `"`, `'`, nil input, and script-safe JSON containing `</script>`, U+2028, and
-  U+2029
+  U+2029; assert the explicit `\u003c`, `\u003e`, `\u0026`, `\u2028`, and
+  `\u2029` escapes and that parsing the embedded JSON yields the original payload
 - [ ] T006 Implement `Report::Html::Escaping` in
-  `lib/package_metrics/report/html/escaping.rb` with `escape` and `json_script`
+  `lib/package_metrics/report/html/escaping.rb` with `escape` and `json_script`,
+  using the explicit JSON escapes so decoded values are preserved
 
 **Checkpoint**: `Payload` and escaping are green; report sections can be built.
 
@@ -83,7 +88,8 @@ the JSON export, and that an empty scope still produces a valid report.
   for deterministic `pkg-NNNN` ids, two/four-decimal formatting, zone symbols,
   threshold statuses, and related-package links
 - [ ] T008 [P] [US1] Add failing spec `spec/package_metrics/report/html/view_spec.rb`
-  for overview values, metadata rows, legends, ordered table data, and the
+  for overview values, metadata rows, legends, ordered table data, skipped-file
+  rows (path, reason, message, path order) and the empty-skipped state, and the
   empty-analysis state
 - [ ] T009 [P] [US1] Add failing spec `spec/package_metrics/report/html_exporter_spec.rb`
   for the document skeleton, all required sections, default title, repeated-call
@@ -100,7 +106,8 @@ the JSON export, and that an empty scope still produces a valid report.
   `lib/package_metrics/report/html/view.rb` (depends on T011)
 - [ ] T013 [US1] Implement `Report::HtmlExporter` in
   `lib/package_metrics/report/html_exporter.rb`, reading the template assets
-  relative to `__dir__` and injecting CSS/JS (depends on T006, T012)
+  relative to `__dir__` and injecting CSS/JS (placeholders from T001; depends on
+  T006, T012)
 - [ ] T014 [P] [US1] Create `lib/package_metrics/report/templates/report.html.erb`
   with the `doctype`/`lang`/viewport skeleton, skip link, header, and the
   `#overview`, `#analysis-metadata`, `#ranking`, `#main-sequence` placeholder,
@@ -108,16 +115,19 @@ the JSON export, and that an empty scope still produces a valid report.
 - [ ] T015 [P] [US1] Create `lib/package_metrics/report/templates/report.css`
   with light/dark custom properties, 16 px body text, responsive table wrapper,
   and `:focus-visible` styles
-- [ ] T016 [US1] Wire requires in `lib/package_metrics.rb` and make
-  `lib/package_metrics/report/json_exporter.rb` require/reuse `Report::Payload`
+- [ ] T016 [US1] Wire requires in `lib/package_metrics.rb`; ensure
+  `lib/package_metrics/report/json_exporter.rb` requires `Report::Payload`
+  (T004 already replaced its private payload builder)
 - [ ] T017 [US1] Update `lib/package_metrics/cli.rb`: add `html` to `FORMATS`,
   render via `Report::HtmlExporter`, keep the default destination, allow
   `--output -`, and write the report on empty scope; update help text
 - [ ] T018 [US1] Create `spec/integration/html_report_end_to_end_spec.rb`
-  covering report generation, section presence, JSON parity, offline references,
-  and empty scope
-- [ ] T019 [US1] Update `README.md` with `--format html`, the default path, and
-  the self-contained/offline behavior (full reference follows in US3)
+  covering report generation, section presence, JSON parity, offline references
+  (no external references that would fail from a static server), skipped-file
+  content and empty state, and empty scope
+- [ ] T019 [US1] Update `README.md` with HTML usage basics: `--format html`, the
+  default path, and the self-contained/offline behavior (interactions in T030;
+  full reference in T039)
 
 **Checkpoint**: US1 is independently functional — a shareable offline report
 with overview and full metrics table.
@@ -142,10 +152,12 @@ embedded JSON block, and that the table remains complete in the markup (no-JS).
   escaped `<title>` text, and deterministic output
 - [ ] T021 [P] [US2] Add failing spec `spec/package_metrics/report/html/accessibility_spec.rb`
   for landmarks, skip link, table caption/`scope`, `aria-sort`, labelled filters,
-  text+symbol statuses, and toggle `aria-pressed`
+  the enumerated sortable columns and first-click ascending rule, text+symbol
+  statuses, and toggle `aria-pressed`
 - [ ] T022 [P] [US2] Extend `spec/package_metrics/report/html/view_spec.rb` with
-  failing assertions for chart points, top-10 ranking, `data-*` attributes,
-  embedded JSON identity with `Payload`, and package/related links
+  failing assertions for chart points, top-10 ranking, `data-*` attributes equal
+  to the displayed two-decimal cells, embedded JSON round-trip identity with
+  `Payload`, and package/related links
 
 ### Implementation for User Story 2
 
@@ -166,8 +178,9 @@ embedded JSON block, and that the table remains complete in the markup (no-JS).
   with diagram, legend, badge, selection, and dark-theme styles
 - [ ] T029 [US2] Extend `spec/integration/html_report_end_to_end_spec.rb` for the
   SVG, top-10 ranking, embedded JSON parity, and no-script table completeness
-- [ ] T030 [US2] Update `README.md` with interactivity, no-JS fallback, and theme
-  persistence behavior
+- [ ] T030 [US2] Update `README.md` with the interactions section only:
+  sorting/filtering/selection, no-JS fallback, and theme persistence behavior
+  (T039 merges the full reference)
 
 **Checkpoint**: US1 and US2 both work; the report is navigable and accessible.
 
@@ -187,25 +200,32 @@ match, and exit code 2 with a clean message for an unwritable destination.
 
 - [ ] T031 [P] [US3] Extend `spec/package_metrics/configuration_spec.rb` for
   `report.title`/`report.output` validation, unknown-key warnings in file mode,
-  strict errors in hash mode, and precedence data
+  strict errors in hash mode (including rejecting `report` in a programmatic
+  hash), and precedence data
 - [ ] T032 [P] [US3] Extend `spec/package_metrics/cli_spec.rb` for
   `--report-title`, `report.title`/`report.output` precedence, and an unwritable
-  destination producing `cannot write …` on `stderr` with exit 2 and no backtrace
+  destination producing `cannot write …` on `stderr` with exit 2 and no
+  backtrace (cover the HTML destination and one non-HTML format)
 - [ ] T033 [P] [US3] Extend `spec/integration/cli_end_to_end_spec.rb` with the
-  HTML golden comparison and two-run determinism; extend
-  `spec/integration/html_report_end_to_end_spec.rb` with config precedence and a
-  special-character escaping corpus
+  HTML golden comparison, two-run determinism, and an absolute-path input
+  reported as provided; extend `spec/integration/html_report_end_to_end_spec.rb`
+  with config precedence, a special-character escaping corpus, and decoded
+  embedded JSON equal to the JSON export
 
 ### Implementation for User Story 3
 
 - [ ] T034 [US3] Add the `report` section to
   `lib/package_metrics/configuration.rb` (`title`, `output`, defaults, validation,
-  file warnings, strict hash errors)
+  file warnings, strict hash errors); keep `report` out of the programmatic hash
+  allow-list so hash mode rejects it as an unknown key
 - [ ] T035 [US3] Update `lib/package_metrics/cli.rb` with `--report-title`,
   title/destination precedence, and `SystemCallError` handling that reports
-  `cannot write <path>: <reason>` and returns exit 2
-- [ ] T036 [US3] Generate `spec/fixtures/expected/clean_layers.html` after the
-  US2 markup is final, from `spec/fixtures/projects/clean_layers`
+  `cannot write <path>: <reason>` and returns exit 2 for every format
+- [ ] T036 [US3] Decide and apply the release version (the new public API is
+  documented `@since 0.2.0`): bump `PackageMetrics::VERSION`, regenerate
+  `spec/fixtures/expected/clean_layers.json` so `tool_version` matches, then
+  generate `spec/fixtures/expected/clean_layers.html` after the US2 markup is
+  final, from `spec/fixtures/projects/clean_layers` (run before T041)
 - [ ] T037 [P] [US3] Update `examples/simple_app/.package_metrics.yml` so the
   `report` comment reflects that the section is now effective
 - [ ] T038 [P] [US3] Add an `html_export` stage to
@@ -213,7 +233,8 @@ match, and exit code 2 with a clean message for an unwritable destination.
   measuring render time and output size
 - [ ] T039 [US3] Complete the `README.md` reference: `--report-title`,
   `report.title`/`report.output`, defaults, precedence, no-JS behavior, theme,
-  browser support, limitations, and the benchmark results table
+  browser support, static-server usage, write-failure behavior for every format,
+  limitations, and the benchmark results table
 - [ ] T040 [US3] Update `.github/workflows/ci.yml` so the example step generates
   the HTML report through Docker Compose
 
@@ -229,10 +250,10 @@ match, and exit code 2 with a clean message for an unwritable destination.
   `docker compose run --rm app bundle exec rspec`,
   `COVERAGE=true docker compose run --rm app bundle exec rspec`, and
   `docker compose run --rm app bundle exec rubocop`
-- [ ] T042 Validate `specs/003-html-report/quickstart.md` in a browser: offline
-  with zero requests, no-script table, keyboard navigation, 200% zoom and text
-  spacing, 320 px width, contrast in both themes, theme persistence, and
-  write-failure exit code
+- [ ] T042 Validate `specs/003-html-report/quickstart.md` in a browser from both
+  `file://` and a static HTTP server: zero requests, no-script table, keyboard
+  navigation, 200% zoom and text spacing, 320 px width, contrast in both themes,
+  theme persistence, and write-failure exit code
 - [ ] T043 Record the `html_export` benchmark time and report size for 1,000
   packages in the `README.md` performance section
 - [ ] T044 Re-run `specs/003-html-report/checklists/html-report.md` against the
@@ -255,8 +276,9 @@ match, and exit code 2 with a clean message for an unwritable destination.
 
 - **US1 (P1)**: No dependency on other stories — MVP.
 - **US2 (P2)**: Depends on US1 (uses `HtmlExporter`, `View`, templates).
-- **US3 (P3)**: Depends on US1 for config/CLI; the golden file (T036) depends on
-  US2's final markup.
+- **US3 (P3)**: Depends on US1 for config/CLI; the version bump and golden
+  regeneration (T036) depend on US2's final markup and must run before the
+  quality gates (T041).
 
 ### Within Each User Story
 
@@ -336,6 +358,7 @@ Task: "CI example step in .github/workflows/ci.yml"
 - Commit after each task or logical group, using Conventional Commits in English.
 - Verify each test fails before implementing (Red-Green-Refactor).
 - Keep `spec/fixtures/expected/clean_layers.json` unchanged through the Payload
-  extraction; it is the regression proof.
+  extraction (T004); T036 regenerates it after the release version bump, so the
+  golden always reflects the shipped `tool_version`.
 - Do not add a browser or JavaScript runtime to the test suite; SC-007 is
   validated manually through the quickstart and the Ruby benchmark.

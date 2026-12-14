@@ -155,33 +155,37 @@ command line and confirm precedence.
 - **FR-003**: The report MUST open correctly both from the local filesystem
   (`file://`) and from any static web server.
 - **FR-004**: The report MUST present an overview with the number of packages,
-  average distance, packages above the distance threshold, counts per zone, and
-  the number of skipped files.
+  average distance, packages above the distance threshold (`0` when no distance
+  threshold is configured), counts per zone, and the number of skipped files.
 - **FR-005**: The report MUST present a metrics table listing every package in
-  scope with type count, abstract type count, `Ca`, `Ce`, `A`, `I`, `D`, and
-  zone.
+  scope with type count, abstract type count, `Ca`, `Ce`, `A`, `I`, `D`, zone,
+  and threshold statuses for the distance and coupling metrics.
 - **FR-006**: The report MUST present an `A × I` diagram plotting every package,
   with the main sequence `A + I = 1` and the zones of pain and uselessness
   identifiable.
 - **FR-007**: The report MUST present the issue ranking ordered by distance from
   the main sequence, using the same ordering as the analysis result, and listing
   at most the first 10 packages as the priority review list.
-- **FR-008**: The report MUST allow sorting the metrics table by any metric
-  column and filtering it by zone and by package name.
+- **FR-008**: The report MUST allow sorting the metrics table by package name,
+  by any numeric metric column (type count, abstract type count, `Ca`, `Ce`,
+  `A`, `I`, `D`), and by zone, and filtering it by zone and by package name.
 - **FR-009**: The report MUST allow selecting a package to view its dependencies
   and dependents in a dedicated details section on the same page, updated on
   selection and reachable by anchor navigation; selecting a related package MUST
   navigate to that package's details.
-- **FR-010**: The report MUST declare the analyzed paths, grouping, exclusions,
-  effective thresholds, distance gate, tool version, and data schema version.
+- **FR-010**: The report MUST declare the analyzed paths (recorded exactly as
+  provided by the user), grouping, exclusions, effective thresholds, distance
+  gate, tool version, and data schema version.
 - **FR-011**: The report MUST list files skipped during analysis with their
   reasons and messages.
 - **FR-012**: All dynamic text — including package names, paths, and messages
   originating from the analyzed code — MUST be escaped during rendering so it
   cannot inject markup or scripts.
 - **FR-013**: The report MUST be deterministic: the same input and configuration
-  MUST produce byte-identical files, with stable ordering and no timestamps or
-  absolute paths.
+  MUST produce byte-identical files, with stable ordering, no timestamps, and no
+  environment-derived absolute paths. Analyzed paths are reported exactly as
+  provided; the report never resolves them against the working directory, home
+  directory, or any other environment location.
 - **FR-014**: The report MUST be responsive and accessible: it MUST meet WCAG
   2.1 AA for text, including a contrast ratio of at least 4.5:1, usability at
   200% zoom, reflow at 320 pixels without horizontal page scrolling, and support
@@ -209,9 +213,10 @@ command line and confirm precedence.
   switch between light and dark color schemes, MUST remember the user's choice
   locally in the browser without any network request, and MUST open in the light
   scheme when no choice has been made.
-- **FR-022**: If the report destination cannot be written (for example, a
-  permission error or an invalid directory), the command MUST report the failure
-  on standard error and exit with code `2`, without a stack trace.
+- **FR-022**: If an output destination cannot be written (for example, a
+  permission error or an invalid directory), for any format, the command MUST
+  report the failure on standard error and exit with code `2`, without a stack
+  trace.
 
 ### Key Entities
 

@@ -40,8 +40,8 @@ report:
 - `report` itself MUST be a mapping; any other type is a `ConfigurationError`
   (exit code 2).
 - Unknown keys inside `report` produce a warning on `stderr` and are ignored when
-  loading a file; programmatic hashes are strict and raise a
-  `ConfigurationError`.
+  loading a file. `report` is a file/CLI concern: programmatic hashes reject it
+  (like any unknown key) with a `ConfigurationError`.
 - Both keys are optional. Missing values fall back to the defaults below.
 - The section is ignored by `summary`, `json`, and `csv`.
 
@@ -70,18 +70,17 @@ the gate.
 
 ## Programmatic configuration
 
-`PackageMetrics.analyze(paths, config: {...})` accepts the same keys as a
-mapping. Adding `report` there is supported for parity:
+`PackageMetrics.analyze(paths, config: {...})` accepts the analysis keys as a
+mapping. `report` is a CLI/file concern: `HtmlExporter` takes the title directly
+and the CLI owns the destination, so `analyze` has no report output to configure.
 
 ```ruby
-PackageMetrics.analyze(
-  "lib",
-  config: { grouping: :file, report: { title: "Billing", output: "tmp/b.html" } }
-)
+PackageMetrics.analyze("lib", config: { grouping: :file })
 ```
 
-In hash mode, unknown top-level or `report`-level keys raise
-`ConfigurationError` (the existing strict rule).
+In hash mode, unknown top-level keys — including `report` — raise
+`ConfigurationError` (the existing strict rule). The `report` section is accepted
+only from configuration files, where unknown inner keys warn.
 
 ## Validation errors
 

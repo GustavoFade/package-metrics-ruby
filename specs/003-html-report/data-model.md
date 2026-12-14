@@ -35,7 +35,8 @@ by the data contract of feature 001
 - **Consumers**: `JsonExporter` (pretty JSON) and `HtmlExporter` (compact,
   script-safe JSON embedded in the page).
 - **Invariants**: immutable result in, plain Hash out; ordering per the contract;
-  no timestamps; no absolute paths.
+  no timestamps; no environment-derived absolute paths (provided paths are kept
+  as given).
 
 ### `Report::Html::View`
 
@@ -75,8 +76,9 @@ One package in the table, details, and diagram. Fields:
 
 Formatting methods: `abstractness_text`, `instability_text`, `distance_text`
 (two decimals in table cells), `abstractness_full`, `instability_full`,
-`distance_full` (four decimals in details/tooltips), `formatted` values for
-`data-*` attributes (locale-independent).
+`distance_full` (four decimals in details/tooltips). Numeric `data-*` attributes
+use the same two-decimal values as the visible cells (locale-independent), so
+sorting always agrees with the displayed numbers; integers are written unformatted.
 
 ### `Report::Html::ChartPoint`
 
@@ -98,7 +100,7 @@ legend; text labels are always present, so color is never the only channel.
 | State | Storage | Default | Rules |
 |---|---|---|---|
 | Selected package | In-memory + URL fragment (`#pkg-NNNN`) | none | Details section shows guidance until a package is selected; related links update selection; unknown fragments leave the guidance state |
-| Sort column/direction | In-memory | name ascending | `aria-sort` reflects the active column |
+| Sort column/direction | In-memory | name ascending | The first click on a new column sorts ascending; clicking the active column toggles ascending/descending; `aria-sort` reflects the active column |
 | Zone filter | In-memory | all zones | Combined with the name filter |
 | Name filter | In-memory | empty | Case-insensitive substring match |
 | Theme | `localStorage["package_metrics.theme"]` | `light` | Only `light`/`dark` accepted; per browser origin/device; read/write wrapped in `try/catch`; when storage is unavailable, blocked, or full, the toggle works for the session without persistence |
@@ -112,13 +114,15 @@ None of this state affects the generated file; two renderings of the same
    no metric is recalculated (FR-017).
 2. **Determinism**: package order, ids, ranking order, skipped-file order,
    embedded JSON key order, decimal formatting, and SVG coordinates are stable;
-   no timestamp, random value, locale-dependent output, or absolute path
-   (FR-013).
+   no timestamp, random value, locale-dependent output, or environment-derived
+   absolute path. Analyzed paths are recorded exactly as provided (FR-013).
 3. **Escaping**: every dynamic string passes through `Html::Escaping.escape`;
-   embedded JSON uses script-safe escaping (FR-012).
+   embedded JSON uses script-safe JSON escapes that preserve the decoded values,
+   so the parsed payload is identical to the JSON export (FR-012/FR-017).
 4. **Status semantics**: `exceeded` only when a limit exists and `value > limit`;
    `not_configured` when the limit is `nil`; no package is flagged against an
-   absent threshold (FR-018).
+   absent threshold (FR-018). When the distance threshold is `nil`,
+   `Overview.packages_above_distance` is `0`.
 5. **Redundant encoding**: zone and status are always text + symbol + color
    (FR-018/SC-006).
 6. **Section completeness**: for any non-empty analysis the overview, metadata,
@@ -137,8 +141,11 @@ the compact form of `Payload.call(result)`:
 - identical keys and values to the JSON export (schema `1.0`);
 - packages ordered by name, ranking in issue order, skipped files by path,
   statuses by package then metric;
-- `<`, `>`, `&`, U+2028, and U+2029 escaped so the block cannot terminate early;
-- no timestamp, host, or absolute path.
+- `<`, `>`, `&`, U+2028, and U+2029 written as the JSON escapes `\u003c`,
+  `\u003e`, `\u0026`, `\u2028`, and `\u2029`, so the block cannot terminate
+  early and the decoded payload remains identical to the JSON export;
+- no timestamp, host, or environment-derived absolute path (provided paths are
+  kept as given).
 
 The client script reads this block to render the details section and to build
 related-package links; it never writes user data with `innerHTML`.
@@ -151,5 +158,5 @@ related-package links; it never writes user data with `innerHTML`.
 | `--report-title` overrides `report.title`; `--output` overrides `report.output` | `CLI` |
 | Output `-` writes the HTML to stdout | `CLI` |
 | Empty scope still writes the HTML report | `CLI` (`html` only) |
-| Unknown keys inside `report` | Warn in file mode; error in strict hash mode |
+| Unknown keys inside `report` | Warn in file mode; the `report` section itself is rejected in strict hash mode |
 | Templates present in the packaged gem | Gemspec + spec |

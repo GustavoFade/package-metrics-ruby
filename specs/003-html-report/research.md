@@ -57,8 +57,10 @@ rationale, and the alternatives rejected.
 
 - **Decision**: Implement `Html::Escaping.escape(value)` (replace `&`, `<`, `>`,
   `"`, `'` with entities) and `Html::Escaping.json_script(payload)` (compact
-  `JSON.generate` with `<` → `<`, `>` → `>`, `&` → `&`, U+2028 and
-  U+2029 escaped). Use the helper for every dynamic value: package names, paths,
+  `JSON.generate` with `<`, `>`, `&`, U+2028, and U+2029 written as the JSON
+  escapes `\u003c`, `\u003e`, `\u0026`, `\u2028`, and `\u2029`, so the decoded
+  payload stays identical to the JSON export). Use the helper for every dynamic
+  value: package names, paths,
   messages, titles, attributes, and SVG `<title>` text.
 - **Rationale**: The analyzed project controls package names, file paths, and
   error messages, so the report is an injection boundary. A local helper avoids
@@ -116,7 +118,8 @@ rationale, and the alternatives rejected.
     and chart tooltips use four decimals; the embedded payload keeps the JSON
     contract's numeric values.
   - SVG coordinates round to two decimals; no timestamps, locale-dependent
-    formatting, random ids, or absolute paths appear.
+    formatting, random ids, or environment-derived absolute paths appear
+    (provided paths are recorded as given).
 - **Rationale**: Name-derived slugs collide and misbehave with punctuation;
   sequential ids are stable, short, and safe in fragments. Fixed formatting
   keeps golden files byte-identical (FR-013/SC-003) and avoids locale surprises.

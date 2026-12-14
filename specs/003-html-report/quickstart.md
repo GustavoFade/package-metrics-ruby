@@ -66,6 +66,13 @@ the filesystem via `file://`). Then:
      --format json --output -
    ```
 
+4. Serve the same directory over a static HTTP server and repeat the check:
+   `python3 -m http.server 8000 --directory tmp` on a host with Python (or
+   `ruby -run -e httpd tmp -p 8000` where WEBrick is available), then open
+   `http://localhost:8000/report.html`. Confirm the same full render and zero
+   external requests. A self-contained file must behave identically from
+   `file://` and from any static server.
+
 ## 5. Exercise the interactions
 
 | Action | Expected |
@@ -145,7 +152,8 @@ docker compose run --rm app bin/package-metrics analyze examples/simple_app/lib 
 ```
 
 Acceptance: a `cannot write /proc/report.html: …` message on `stderr` and
-`exit=2`.
+`exit=2`. The same clean failure (no backtrace, exit 2) applies to
+`--format json` and `--format csv`.
 
 ## 10. Accessibility and responsiveness
 
