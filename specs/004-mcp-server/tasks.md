@@ -88,18 +88,18 @@ Single Ruby gem: library code under `lib/package_metrics/`, specs under `spec/`,
 
 ### Tests for User Story 2
 
-- [ ] T028 [P] [US2] Unit spec for atomic destination writes (replace, parent directories, last-write-wins, unwritable path, no permission/symlink assertions) in `spec/package_metrics/mcp/destination_writer_spec.rb`
-- [ ] T029 [P] [US2] Tool spec for `export_report` (format required, output/report_title, schema, delegation) in `spec/package_metrics/mcp/tools/export_spec.rb`
-- [ ] T030 [P] [US2] Extend `spec/package_metrics/mcp/service_spec.rb` for export: inline content for all four formats, written destination, byte size, HTML title precedence, write errors, and a representative large inline HTML plus the written fallback
-- [ ] T031 [P] [US2] Parity integration spec comparing tool payloads/artifacts with `Summary`, `JsonExporter`, `CsvExporter`, and `HtmlExporter` across fixtures, including a no-external-URL assertion for HTML, in `spec/integration/mcp_parity_spec.rb`
+- [X] T028 [P] [US2] Unit spec for atomic destination writes (replace, parent directories, last-write-wins, unwritable path, no permission/symlink assertions) in `spec/package_metrics/mcp/destination_writer_spec.rb`
+- [X] T029 [P] [US2] Tool spec for `export_report` (format required, output/report_title, schema, delegation) in `spec/package_metrics/mcp/tools/export_spec.rb`
+- [X] T030 [P] [US2] Extend `spec/package_metrics/mcp/service_spec.rb` for export: inline content for all four formats, written destination, byte size, HTML title precedence, write errors, and a representative large inline HTML plus the written fallback
+- [X] T031 [P] [US2] Parity integration spec comparing tool payloads/artifacts with `Summary`, `JsonExporter`, `CsvExporter`, and `HtmlExporter` across fixtures, including a no-external-URL assertion for HTML, in `spec/integration/mcp_parity_spec.rb`
 
 ### Implementation for User Story 2
 
-- [ ] T032 [P] [US2] Implement `lib/package_metrics/mcp/destination_writer.rb` with same-directory temporary write + rename, parent creation, last-write-wins, and `cannot write` errors
-- [ ] T033 [US2] Implement `lib/package_metrics/mcp/tools/export.rb` with the advertised name, description, JSON Schema, and call delegation
-- [ ] T034 [US2] Add export flow to `lib/package_metrics/mcp/service.rb`: render the requested format, return inline content or write atomically, apply report title precedence, and report byte size
-- [ ] T035 [US2] Register `Tools::Export` in `Mcp::Server` and require the new files from `lib/package_metrics/mcp.rb`
-- [ ] T036 [US2] Run `bundle exec rspec spec/package_metrics/mcp/destination_writer_spec.rb spec/package_metrics/mcp/tools/export_spec.rb spec/package_metrics/mcp/service_spec.rb spec/integration/mcp_parity_spec.rb`; fix byte-parity and title-precedence failures
+- [X] T032 [P] [US2] Implement `lib/package_metrics/mcp/destination_writer.rb` with same-directory temporary write + rename, parent creation, last-write-wins, and `cannot write` errors
+- [X] T033 [US2] Implement `lib/package_metrics/mcp/tools/export.rb` with the advertised name, description, JSON Schema, and call delegation
+- [X] T034 [US2] Add export flow to `lib/package_metrics/mcp/service.rb`: render the requested format, return inline content or write atomically, apply report title precedence, and report byte size
+- [X] T035 [US2] Register `Tools::Export` in `Mcp::Server` and require the new files from `lib/package_metrics/mcp.rb`
+- [X] T036 [US2] Run `bundle exec rspec spec/package_metrics/mcp/destination_writer_spec.rb spec/package_metrics/mcp/tools/export_spec.rb spec/package_metrics/mcp/service_spec.rb spec/integration/mcp_parity_spec.rb`; fix byte-parity and title-precedence failures
 
 **Checkpoint**: US1 and US2 work independently over both transports.
 

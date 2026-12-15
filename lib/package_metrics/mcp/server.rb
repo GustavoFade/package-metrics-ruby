@@ -41,7 +41,7 @@ module PackageMetrics
       end
 
       def self.default_tools
-        [Tools::Analysis]
+        [Tools::Analysis, Tools::Export]
       end
       private_class_method :default_tools
     end

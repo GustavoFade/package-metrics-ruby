@@ -91,4 +91,114 @@ RSpec.describe PackageMetrics::Mcp::Service do
       expect(logger.string).to include("boom")
     end
   end
+
+  describe "#export" do
+    def cli_result
+      PackageMetrics.analyze(["lib"], root: working_directory,
+                                      config: PackageMetrics::Configuration.default)
+    end
+
+    it "returns the summary inline with its metadata" do
+      response = service.export(paths: ["lib"], format: "summary")
+
+      expect(response.content.first[:text]).to eq(PackageMetrics::Report::Summary.call(cli_result))
+      expect(response.structured_content).to eq(
+        "format" => "summary", "media_type" => "text/plain",
+        "destination" => nil, "byte_size" => response.content.first[:text].bytesize
+      )
+    end
+
+    it "returns byte-identical JSON, CSV, and HTML inline" do
+      json = service.export(paths: ["lib"], format: "json")
+      csv = service.export(paths: ["lib"], format: "csv")
+      html = service.export(paths: ["lib"], format: "html")
+      result = cli_result
+
+      expect(json.content.first[:text]).to eq(PackageMetrics::Report::JsonExporter.call(result))
+      expect(csv.content.first[:text]).to eq(PackageMetrics::Report::CsvExporter.call(result))
+      expect(html.content.first[:text]).to eq(PackageMetrics::Report::HtmlExporter.call(result))
+      expect(html.structured_content["media_type"]).to eq("text/html")
+    end
+
+    it "writes the artifact to a destination and reports its size" do
+      Dir.mktmpdir do |directory|
+        destination = File.join(directory, "nested", "report.json")
+        response = service.export(paths: ["lib"], format: "json", output: destination)
+        expected = PackageMetrics::Report::JsonExporter.call(cli_result)
+
+        expect(File.read(destination)).to eq(expected)
+        expect(response.structured_content).to include(
+          "format" => "json", "destination" => destination,
+          "byte_size" => expected.bytesize
+        )
+        expect(response.content.first[:text])
+          .to eq("Wrote json report to #{destination} (#{expected.bytesize} bytes).")
+      end
+    end
+
+    it "treats '-' as inline output" do
+      response = service.export(paths: ["lib"], format: "json", output: "-")
+
+      expect(response.structured_content["destination"]).to be_nil
+    end
+
+    it "applies the tool report title to HTML" do
+      response = service.export(paths: ["lib"], format: "html", report_title: "Tool title")
+
+      expect(response.content.first[:text]).to include("<title>Tool title</title>")
+    end
+
+    it "falls back to the configuration report title" do
+      with_temporary_project(
+        "lib/example.rb" => "module Example\nend\n",
+        ".package_metrics.yml" => "paths:\n  - lib\nreport:\n  title: Config title\n"
+      ) do |directory|
+        response = described_class.new(working_directory: directory, logger: logger)
+                                  .export(paths: ["lib"], format: "html")
+
+        expect(response.content.first[:text]).to include("<title>Config title</title>")
+      end
+    end
+
+    it "maps an unwritable destination to write_error" do
+      with_temporary_project do |directory|
+        blocker = File.join(directory, "blocker")
+        File.write(blocker, "not a directory")
+
+        response = described_class.new(working_directory: directory, logger: logger)
+                                  .export(paths: ["lib"], format: "json",
+                                          output: File.join(blocker, "report.json"))
+
+        expect(response).to be_error
+        expect(response.structured_content.dig("error", "code")).to eq("write_error")
+        expect(response.structured_content.dig("error", "message")).to include("cannot write")
+      end
+    end
+
+    it "returns large HTML inline and can write it instead" do
+      with_temporary_project(large_project_files) do |directory|
+        exporter = described_class.new(working_directory: directory, logger: logger)
+        inline = exporter.export(paths: ["lib"], format: "html", grouping: "file")
+        html = inline.content.first[:text]
+
+        expect(html.bytesize).to be > 50_000
+        expect(html).to start_with("<!doctype html>")
+
+        destination = File.join(directory, "report.html")
+        writer = described_class.new(working_directory: directory, logger: logger)
+        written = writer.export(paths: ["lib"], format: "html", grouping: "file",
+                                output: destination)
+
+        expect(File.read(destination)).to eq(html)
+        expect(written.structured_content["byte_size"]).to eq(html.bytesize)
+      end
+    end
+  end
+
+  def large_project_files
+    (1..300).to_h do |index|
+      ["lib/generated/package_#{index}.rb",
+       "module Generated::Package#{index}\n  VALUE = #{index}\nend\n"]
+    end
+  end
 end
