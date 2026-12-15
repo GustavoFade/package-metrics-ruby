@@ -51,6 +51,9 @@ RSpec/ExampleLength:
 RSpec/MultipleExpectations:
   Max: 8
 
+RSpec/MultipleMemoizedHelpers:
+  Max: 8
+
 RSpec/SpecFilePathFormat:
   Exclude:
     - "spec/package_metrics/errors_spec.rb"
