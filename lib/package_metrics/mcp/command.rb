@@ -173,7 +173,7 @@ module PackageMetrics
           http: lambda do |settings:, server:, stderr:|
             HttpRunner.new(server: server, settings: settings, stderr: stderr).call
           end,
-          stdio: lambda do |_settings:, server:, stderr:|
+          stdio: lambda do |server:, stderr:, **|
             StdioRunner.new(server: server, stderr: stderr).call
           end
         }

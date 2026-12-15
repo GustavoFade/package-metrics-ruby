@@ -26,19 +26,24 @@ module PackageMetrics
 
       # @param working_directory [String] root for relative paths and config
       # @param logger [IO] diagnostics sink (stderr)
-      # @param tools [Array<Class>] `MCP::Tool` subclasses to register
+      # @param tools [Array<Class>, nil] `MCP::Tool` subclasses to register
       # @return [MCP::Server]
       # @since 0.3.0
-      def self.build(working_directory:, logger: $stderr, tools: [])
+      def self.build(working_directory:, logger: $stderr, tools: nil)
         ::MCP::Server.new(
           name: NAME,
           title: TITLE,
           version: PackageMetrics::VERSION,
           instructions: INSTRUCTIONS,
           server_context: Context.new(working_directory: working_directory, logger: logger),
-          tools: tools
+          tools: tools || default_tools
         )
       end
+
+      def self.default_tools
+        [Tools::Analysis]
+      end
+      private_class_method :default_tools
     end
   end
 end

@@ -60,21 +60,21 @@ Single Ruby gem: library code under `lib/package_metrics/`, specs under `spec/`,
 
 > Write these tests first and confirm they fail before implementing.
 
-- [ ] T016 [P] [US1] Unit spec for the gate outcome (configured/not, threshold, violated, package names in ranking order) in `spec/package_metrics/mcp/gate_spec.rb`
-- [ ] T017 [P] [US1] Unit spec for text composition (summary, warnings section, gate line, determinism) in `spec/package_metrics/mcp/text_report_spec.rb`
-- [ ] T018 [P] [US1] Tool spec for `analyze_project` (name, description, schema, required paths, enums, defaults, `additionalProperties: false`, delegation) in `spec/package_metrics/mcp/tools/analysis_spec.rb`
-- [ ] T019 [P] [US1] Service spec for the analysis path (success, zero-package success when Ruby files are fully excluded, `PathError`/`ConfigurationError` mapping with the minimum message contract, unexpected error, no stack trace) in `spec/package_metrics/mcp/service_spec.rb`
-- [ ] T020 [P] [US1] HTTP integration spec using `MCP::Client::HTTP` for the happy path and raw HTTP requests for protocol errors (initialize, tools/list, analyze_project payload parity, invalid path error, malformed JSON-RPC, unknown tool, unsupported protocol version, server stays available) in `spec/integration/mcp_http_spec.rb`
-- [ ] T021 [P] [US1] Stdio integration spec using `MCP::Client::Stdio` for the happy path and raw newline-delimited frames for protocol errors (discovery, analyze_project payload parity, invalid path error, malformed frame, unknown tool, unsupported protocol version, server stays available) in `spec/integration/mcp_stdio_spec.rb`
+- [X] T016 [P] [US1] Unit spec for the gate outcome (configured/not, threshold, violated, package names in ranking order) in `spec/package_metrics/mcp/gate_spec.rb`
+- [X] T017 [P] [US1] Unit spec for text composition (summary, warnings section, gate line, determinism) in `spec/package_metrics/mcp/text_report_spec.rb`
+- [X] T018 [P] [US1] Tool spec for `analyze_project` (name, description, schema, required paths, enums, defaults, `additionalProperties: false`, delegation) in `spec/package_metrics/mcp/tools/analysis_spec.rb`
+- [X] T019 [P] [US1] Service spec for the analysis path (success, zero-package success when Ruby files are fully excluded, `PathError`/`ConfigurationError` mapping with the minimum message contract, unexpected error, no stack trace) in `spec/package_metrics/mcp/service_spec.rb`
+- [X] T020 [P] [US1] HTTP integration spec using `MCP::Client::HTTP` for the happy path and raw HTTP requests for protocol errors (initialize, tools/list, analyze_project payload parity, invalid path error, malformed JSON-RPC, unknown tool, unsupported protocol version, server stays available) in `spec/integration/mcp_http_spec.rb`
+- [X] T021 [P] [US1] Stdio integration spec using `MCP::Client::Stdio` for the happy path and raw newline-delimited frames for protocol errors (discovery, analyze_project payload parity, invalid path error, malformed frame, unknown tool, unsupported protocol version, server stays available) in `spec/integration/mcp_stdio_spec.rb`
 
 ### Implementation for User Story 1
 
-- [ ] T022 [P] [US1] Implement `lib/package_metrics/mcp/gate.rb` with the structured gate outcome used by the analysis envelope
-- [ ] T023 [P] [US1] Implement `lib/package_metrics/mcp/text_report.rb` composing `Report::Summary` with warnings and gate text
-- [ ] T024 [US1] Implement `lib/package_metrics/mcp/tools/analysis.rb` with the advertised name, description, JSON Schema, and call delegation
-- [ ] T025 [US1] Implement `lib/package_metrics/mcp/service.rb` analysis flow: build request, validate paths, run `PackageMetrics.analyze`, build the `Payload` + `mcp` envelope, and map errors
-- [ ] T026 [US1] Register `Tools::Analysis` in `Mcp::Server` and require the new files from `lib/package_metrics/mcp.rb`
-- [ ] T027 [US1] Run `bundle exec rspec spec/package_metrics/mcp spec/integration/mcp_http_spec.rb spec/integration/mcp_stdio_spec.rb`; fix US1 parity, ordering, and error-message failures
+- [X] T022 [P] [US1] Implement `lib/package_metrics/mcp/gate.rb` with the structured gate outcome used by the analysis envelope
+- [X] T023 [P] [US1] Implement `lib/package_metrics/mcp/text_report.rb` composing `Report::Summary` with warnings and gate text
+- [X] T024 [US1] Implement `lib/package_metrics/mcp/tools/analysis.rb` with the advertised name, description, JSON Schema, and call delegation
+- [X] T025 [US1] Implement `lib/package_metrics/mcp/service.rb` analysis flow: build request, validate paths, run `PackageMetrics.analyze`, build the `Payload` + `mcp` envelope, and map errors
+- [X] T026 [US1] Register `Tools::Analysis` in `Mcp::Server` and require the new files from `lib/package_metrics/mcp.rb`
+- [X] T027 [US1] Run `bundle exec rspec spec/package_metrics/mcp spec/integration/mcp_http_spec.rb spec/integration/mcp_stdio_spec.rb`; fix US1 parity, ordering, and error-message failures
 
 **Checkpoint**: US1 is a complete MVP over both transports.
 

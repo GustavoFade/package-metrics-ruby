@@ -30,7 +30,7 @@ module McpServerHelpers
       @stdout_file = Tempfile.new("mcp-stdout")
       @stderr_file = Tempfile.new("mcp-stderr")
       @pid = Process.spawn(
-        McpServerHelpers.command(transport, args, host: host, port: port),
+        *McpServerHelpers.command(transport, args, host: host, port: port),
         chdir: working_directory,
         out: @stdout_file.path,
         err: @stderr_file.path
