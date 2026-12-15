@@ -36,9 +36,20 @@ module PackageMetrics
           version: PackageMetrics::VERSION,
           instructions: INSTRUCTIONS,
           server_context: Context.new(working_directory: working_directory, logger: logger),
+          configuration: configuration_for(logger),
           tools: tools || default_tools
         )
       end
+
+      def self.configuration_for(logger)
+        ::MCP::Configuration.new(
+          exception_reporter: lambda do |exception, context|
+            logger.puts("mcp error: #{exception.class}: #{exception.message}")
+            logger.puts(context.inspect) if context && !context.empty?
+          end
+        )
+      end
+      private_class_method :configuration_for
 
       def self.default_tools
         [Tools::Analysis, Tools::Export]

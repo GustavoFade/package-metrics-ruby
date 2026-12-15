@@ -78,6 +78,14 @@ RSpec.describe PackageMetrics::Mcp::Service do
         .to eq("grouping must be one of namespace, file, class")
     end
 
+    it "logs one outcome line per call with the tool name and result" do
+      service.analyze(paths: ["lib"])
+      service.analyze(paths: ["missing.rb"])
+
+      expect(logger.string).to include("tool=analyze_project outcome=ok")
+      expect(logger.string).to include("tool=analyze_project outcome=error code=invalid_path")
+    end
+
     it "maps unexpected failures to a generic internal_error without a stack trace" do
       allow(PackageMetrics).to receive(:analyze).and_raise(RuntimeError, "boom")
 

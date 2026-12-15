@@ -87,13 +87,18 @@ module PackageMetrics
       end
 
       def build_launcher(app:, settings:, log_writer:)
-        configuration = Puma::Configuration.new do |user|
+        Puma::Launcher.new(puma_configuration(app: app, settings: settings),
+                           log_writer: log_writer)
+      end
+
+      def puma_configuration(app:, settings:)
+        Puma::Configuration.new do |user|
           user.bind "tcp://#{settings.host}:#{settings.port}"
           user.threads 0, CONCURRENCY_LIMIT
           user.app app
           user.environment "production"
+          user.raise_exception_on_sigterm false
         end
-        Puma::Launcher.new(configuration, log_writer: log_writer)
       end
     end
   end

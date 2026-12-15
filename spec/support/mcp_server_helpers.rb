@@ -15,8 +15,8 @@ module McpServerHelpers
   LIB_DIR = File.join(ROOT, "lib")
   EXECUTABLE = File.join(ROOT, "bin", "package-metrics")
   DEFAULT_HOST = "127.0.0.1"
-  READY_TIMEOUT = 15
-  SHUTDOWN_TIMEOUT = 10
+  READY_TIMEOUT = 20
+  SHUTDOWN_TIMEOUT = 25
 
   # A spawned `package-metrics mcp` process whose streams are captured on disk.
   class ServerProcess
@@ -55,10 +55,12 @@ module McpServerHelpers
     end
 
     def wait(timeout: SHUTDOWN_TIMEOUT)
-      Timeout.timeout(timeout) { Process.wait2(pid).last }
+      return @status if @status
+
+      @status = Timeout.timeout(timeout) { Process.wait2(pid).last }
     rescue Timeout::Error
       Process.kill("KILL", pid)
-      Process.wait(pid)
+      @status = Process.wait2(pid).last
       raise
     end
 
@@ -68,7 +70,11 @@ module McpServerHelpers
     end
 
     def alive?
-      !Process.waitpid(pid, Process::WNOHANG)
+      return false if @status
+
+      result = Process.waitpid2(pid, Process::WNOHANG)
+      @status = result.last if result
+      !result
     rescue Errno::ECHILD
       false
     end

@@ -44,28 +44,47 @@ module PackageMetrics
       # @return [MCP::Tool::Response]
       # @since 0.3.0
       def analyze(arguments)
-        request = build_request(arguments, mode: :analysis)
-        analysis_response(request, run_analysis(request))
-      rescue PackageMetrics::Error => e
-        error_response(e)
-      rescue StandardError => e
-        unexpected_response(e)
+        perform("analyze_project") do
+          request = build_request(arguments, mode: :analysis)
+          analysis_response(request, run_analysis(request))
+        end
       end
 
       # @param arguments [Hash] `export_report` arguments
       # @return [MCP::Tool::Response]
       # @since 0.3.0
       def export(arguments)
-        request = build_request(arguments, mode: :export)
-        artifact = render(request, run_analysis(request))
-        write_or_inline(request, artifact)
-      rescue PackageMetrics::Error => e
-        error_response(e)
-      rescue StandardError => e
-        unexpected_response(e)
+        perform("export_report") do
+          request = build_request(arguments, mode: :export)
+          artifact = render(request, run_analysis(request))
+          write_or_inline(request, artifact)
+        end
       end
 
       private
+
+      def perform(tool_name)
+        response = yield
+        log_outcome(tool_name, response)
+        response
+      rescue PackageMetrics::Error => e
+        fail_tool(tool_name, error_response(e))
+      rescue StandardError => e
+        fail_tool(tool_name, unexpected_response(e))
+      end
+
+      def fail_tool(tool_name, response)
+        log_outcome(tool_name, response)
+        response
+      end
+
+      def log_outcome(tool_name, response)
+        code = response.structured_content.is_a?(Hash) &&
+               response.structured_content.dig("error", "code")
+        outcome = response.error? ? "error" : "ok"
+        suffix = code ? " code=#{code}" : ""
+        @logger.puts("tool=#{tool_name} outcome=#{outcome}#{suffix}")
+      end
 
       def build_request(arguments, mode:)
         request = Request.from(arguments, working_directory: @working_directory, mode: mode)

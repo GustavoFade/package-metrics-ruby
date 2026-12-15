@@ -113,19 +113,19 @@ Single Ruby gem: library code under `lib/package_metrics/`, specs under `spec/`,
 
 ### Tests for User Story 4
 
-- [ ] T037 [P] [US4] Extend `spec/package_metrics/mcp/command_spec.rb` for non-loopback rejection, `--host`/`--port` with stdio, invalid transport/port, help exit 0, and errors without stack traces
-- [ ] T038 [P] [US4] HTTP security integration spec for non-loopback startup refusal, unexpected `Origin` 403, absent `Origin` accepted, non-loopback `Host` 403, `/other` 404, port-in-use exit 2, and 100 consecutive invalid requests without restart in `spec/integration/mcp_security_spec.rb`
-- [ ] T039 [P] [US4] Concurrency integration spec submitting 20 requests at once, verifying queueing with the 8-concurrent limit, no server timeout, and uncontaminated results in `spec/integration/mcp_concurrency_spec.rb`
-- [ ] T040 [P] [US4] Shutdown/stdout-purity integration spec for `SIGTERM`/`SIGINT` exit 0 with in-flight requests completing without partial artifacts, disconnected responses abandoned, stdio EOF exit 0, and protocol-only stdout in `spec/integration/mcp_shutdown_spec.rb`
-- [ ] T041 [P] [US4] Logging integration spec for the HTTP startup endpoint, one outcome line per tool call, stderr diagnostics in stdio, and zero source contents in logs in `spec/integration/mcp_logging_spec.rb`
+- [X] T037 [P] [US4] Extend `spec/package_metrics/mcp/command_spec.rb` for non-loopback rejection, `--host`/`--port` with stdio, invalid transport/port, help exit 0, and errors without stack traces
+- [X] T038 [P] [US4] HTTP security integration spec for non-loopback startup refusal, unexpected `Origin` 403, absent `Origin` accepted, non-loopback `Host` 403, `/other` 404, port-in-use exit 2, and 100 consecutive invalid requests without restart in `spec/integration/mcp_security_spec.rb`
+- [X] T039 [P] [US4] Concurrency integration spec submitting 20 requests at once, verifying queueing with the 8-concurrent limit, no server timeout, and uncontaminated results in `spec/integration/mcp_concurrency_spec.rb`
+- [X] T040 [P] [US4] Shutdown/stdout-purity integration spec for `SIGTERM`/`SIGINT` exit 0 with in-flight requests completing without partial artifacts, disconnected responses abandoned, stdio EOF exit 0, and protocol-only stdout in `spec/integration/mcp_shutdown_spec.rb`
+- [X] T041 [P] [US4] Logging integration spec for the HTTP startup endpoint, one outcome line per tool call, stderr diagnostics in stdio, and zero source contents in logs in `spec/integration/mcp_logging_spec.rb`
 
 ### Implementation for User Story 4
 
-- [ ] T042 [US4] Configure `lib/package_metrics/mcp/http_runner.rb` with the fixed 8-thread pool, no analysis timeout, bind-error mapping, and graceful signal handling that drains in-flight requests, abandons disconnected responses, and exits 0; cover these cases in `spec/package_metrics/mcp/http_runner_spec.rb`
-- [ ] T043 [US4] Add startup and per-call outcome logging to `lib/package_metrics/mcp/server.rb`, `lib/package_metrics/mcp/service.rb`, and the runners using stderr only
-- [ ] T044 [US4] Wire the SDK `exception_reporter` to stderr in `lib/package_metrics/mcp/server.rb`; ensure tool results never contain stack traces
-- [ ] T045 [US4] Add end-to-end command exit-code coverage for non-loopback hosts, invalid ports/transports, and stdio host/port combinations in `spec/integration/mcp_security_spec.rb`; adjust `lib/package_metrics/mcp/command.rb` only for contract gaps found by that integration test
-- [ ] T046 [US4] Run `bundle exec rspec spec/package_metrics/mcp/command_spec.rb spec/integration/mcp_security_spec.rb spec/integration/mcp_concurrency_spec.rb spec/integration/mcp_shutdown_spec.rb spec/integration/mcp_logging_spec.rb`; fix security, queueing, logging, and shutdown failures
+- [X] T042 [US4] Configure `lib/package_metrics/mcp/http_runner.rb` with the fixed 8-thread pool, no analysis timeout, bind-error mapping, and graceful signal handling that drains in-flight requests, abandons disconnected responses, and exits 0; cover these cases in `spec/package_metrics/mcp/http_runner_spec.rb`
+- [X] T043 [US4] Add startup and per-call outcome logging to `lib/package_metrics/mcp/server.rb`, `lib/package_metrics/mcp/service.rb`, and the runners using stderr only
+- [X] T044 [US4] Wire the SDK `exception_reporter` to stderr in `lib/package_metrics/mcp/server.rb`; ensure tool results never contain stack traces
+- [X] T045 [US4] Add end-to-end command exit-code coverage for non-loopback hosts, invalid ports/transports, and stdio host/port combinations in `spec/integration/mcp_security_spec.rb`; adjust `lib/package_metrics/mcp/command.rb` only for contract gaps found by that integration test
+- [X] T046 [US4] Run `bundle exec rspec spec/package_metrics/mcp/command_spec.rb spec/integration/mcp_security_spec.rb spec/integration/mcp_concurrency_spec.rb spec/integration/mcp_shutdown_spec.rb spec/integration/mcp_logging_spec.rb`; fix security, queueing, logging, and shutdown failures
 
 **Checkpoint**: The server is safe and operable on the local machine.
 

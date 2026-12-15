@@ -45,6 +45,17 @@ RSpec.describe PackageMetrics::Mcp::HttpRunner do
       expect(captured[:app].call(env).first).to eq(404)
     end
 
+    it "bounds the pool at eight threads and never re-raises SIGTERM" do
+      runner.call
+      configuration = runner.send(:puma_configuration, app: captured[:app], settings: settings)
+      configuration.clamp
+      options = configuration.options
+
+      expect(options[:min_threads]).to eq(0)
+      expect(options[:max_threads]).to eq(8)
+      expect(options[:raise_exception_on_sigterm]).to be(false)
+    end
+
     it "rejects a non-loopback host before binding" do
       settings = instance_double(
         PackageMetrics::Mcp::Command::Settings, host: "0.0.0.0", port: port,

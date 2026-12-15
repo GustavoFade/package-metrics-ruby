@@ -37,5 +37,11 @@ RSpec.describe PackageMetrics::Mcp::Server do
       expect(context.working_directory).to eq("/tmp/project")
       expect(context.logger).to eq(logger)
     end
+
+    it "reports SDK exceptions to the supplied logger" do
+      server.configuration.exception_reporter.call(RuntimeError.new("boom"), {})
+
+      expect(logger.string).to include("mcp error: RuntimeError: boom")
+    end
   end
 end
