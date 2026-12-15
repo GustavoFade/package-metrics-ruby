@@ -68,6 +68,27 @@ RSpec.describe PackageMetrics::Mcp::HttpRunner do
       expect(captured).to be_empty
     end
 
+    it "builds a Puma launcher by default" do
+      launcher = instance_double(Puma::Launcher, run: nil)
+      allow(Puma::Launcher).to receive(:new).and_return(launcher)
+      default_runner = described_class.new(server: server, settings: settings, stderr: stderr)
+
+      expect(default_runner.call).to eq(0)
+      expect(Puma::Launcher).to have_received(:new)
+      expect(launcher).to have_received(:run)
+    end
+
+    it "maps a binding failure raised by the launcher" do
+      failing_launcher = instance_double(Puma::Launcher)
+      allow(failing_launcher).to receive(:run).and_raise(Errno::EADDRINUSE)
+      factory = ->(**) { failing_launcher }
+      runner = described_class.new(server: server, settings: settings, stderr: stderr,
+                                   launcher_factory: factory)
+
+      expect { runner.call }
+        .to raise_error(PackageMetrics::Error, /cannot listen on 127\.0\.0\.1:#{port}/)
+    end
+
     it "reports an occupied port as a startup error" do
       occupied = TCPServer.new("127.0.0.1", 0)
       busy_port = occupied.addr[1]

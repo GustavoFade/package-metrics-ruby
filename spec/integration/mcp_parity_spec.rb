@@ -53,6 +53,25 @@ RSpec.describe "MCP export parity" do
     end
   end
 
+  it "returns identical results for identical calls" do
+    client = stdio_client(working_directory: root)
+    begin
+      client.connect
+      path = "spec/fixtures/projects/clean_layers/lib"
+      first = result_of(
+        client.call_tool(name: "analyze_project", arguments: { paths: [path] })
+      )
+      second = result_of(
+        client.call_tool(name: "analyze_project", arguments: { paths: [path] })
+      )
+
+      expect(second["structuredContent"]).to eq(first["structuredContent"])
+      expect(second["content"]).to eq(first["content"])
+    ensure
+      client.transport.close
+    end
+  end
+
   it "writes the same bytes the CLI exporter produces" do
     client = stdio_client(working_directory: root)
     begin

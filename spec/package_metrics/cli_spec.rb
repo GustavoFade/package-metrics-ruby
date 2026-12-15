@@ -33,6 +33,17 @@ RSpec.describe PackageMetrics::CLI do
     end
   end
 
+  describe "mcp" do
+    it "dispatches lazily to the MCP command" do
+      require "package_metrics/mcp"
+      allow(PackageMetrics::Mcp::Command).to receive(:run).and_return(0)
+
+      expect(run(["mcp", "--help"])).to eq(0)
+      expect(PackageMetrics::Mcp::Command).to have_received(:run)
+        .with(["--help"], stdout: stdout, stderr: stderr)
+    end
+  end
+
   describe "analyze" do
     it "prints the terminal summary on stdout" do
       path = project_fixture("clean_layers").join("lib").to_s

@@ -63,5 +63,14 @@ RSpec.describe PackageMetrics::Mcp::DestinationWriter do
         .to raise_error(described_class::WriteError, %r{cannot write .*blocker/report\.json})
       expect(File.read(blocker)).to eq("not a directory")
     end
+
+    it "ignores cleanup failures and reports the original write error" do
+      destination = File.join(dir, "directory")
+      Dir.mkdir(destination)
+      allow(File).to receive(:delete).and_raise(Errno::EACCES)
+
+      expect { described_class.new(destination: destination).call("content") }
+        .to raise_error(described_class::WriteError, /cannot write/)
+    end
   end
 end

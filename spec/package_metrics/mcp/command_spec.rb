@@ -130,6 +130,26 @@ RSpec.describe PackageMetrics::Mcp::Command do
     end
   end
 
+  describe "default runners" do
+    it "dispatches HTTP settings to the real HTTP runner" do
+      http_runner = instance_double(PackageMetrics::Mcp::HttpRunner, call: 0)
+      allow(PackageMetrics::Mcp::HttpRunner).to receive(:new).and_return(http_runner)
+
+      expect(described_class.run([], stdout: stdout, stderr: stderr)).to eq(0)
+      expect(http_runner).to have_received(:call)
+    end
+
+    it "dispatches stdio settings to the real stdio runner" do
+      stdio_runner = instance_double(PackageMetrics::Mcp::StdioRunner, call: 0)
+      allow(PackageMetrics::Mcp::StdioRunner).to receive(:new).and_return(stdio_runner)
+
+      code = described_class.run(["--transport", "stdio"], stdout: stdout, stderr: stderr)
+
+      expect(code).to eq(0)
+      expect(stdio_runner).to have_received(:call)
+    end
+  end
+
   describe "--help" do
     it "prints the command usage on stdout and exits zero" do
       expect(described_class.run(["--help"], stdout: stdout, stderr: stderr,

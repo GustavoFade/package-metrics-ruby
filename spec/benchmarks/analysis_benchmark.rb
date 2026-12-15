@@ -6,9 +6,11 @@
 # and reports the parser, graph, metrics, export, and end-to-end stages.
 
 require "benchmark/ips"
+require "stringio"
 require "tmpdir"
 
 require "package_metrics"
+require "package_metrics/mcp"
 
 FILE_COUNT = 1_000
 
@@ -84,6 +86,9 @@ Dir.mktmpdir("package_metrics_bench") do |root|
   edges = dependencies
   result = build_result(types, edges)
 
+  mcp_log = StringIO.new
+  mcp_service = PackageMetrics::Mcp::Service.new(working_directory: root, logger: mcp_log)
+
   puts "Synthetic project: #{FILE_COUNT} files / #{FILE_COUNT} packages"
   puts "HTML report size: #{PackageMetrics::Report::HtmlExporter.call(result).bytesize} bytes"
   puts
@@ -104,6 +109,14 @@ Dir.mktmpdir("package_metrics_bench") do |root|
       PackageMetrics::Report::HtmlExporter.call(result)
     end
     x.report("end to end") { PackageMetrics.analyze(root) }
+    x.report("mcp adapter (validate + payload + text)") do
+      request = PackageMetrics::Mcp::Request.from({ paths: ["."] }, working_directory: root)
+      PackageMetrics::Mcp::PathValidator.new(root: root, paths: request.paths).call
+      gate = PackageMetrics::Mcp::Gate.new(result: result, fail_above_distance: nil)
+      PackageMetrics::Report::Payload.call(result)
+      PackageMetrics::Mcp::TextReport.call(result, warnings: [], gate: gate)
+    end
+    x.report("mcp service analyze (end to end)") { mcp_service.analyze(paths: ["."]) }
     x.compare!
   end
 end

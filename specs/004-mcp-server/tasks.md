@@ -157,13 +157,13 @@ Single Ruby gem: library code under `lib/package_metrics/`, specs under `spec/`,
 
 **Purpose**: Documentation, measurement, CI/Docker parity, and final verification.
 
-- [ ] T053 [P] Update `README.md` with MCP usage (HTTP/stdio), tool reference, client configuration, local-only security posture, concurrency/timeout policy, destination guarantee boundary, limitations, and roadmap
-- [ ] T054 [P] Add the MCP adapter stage to `spec/benchmarks/analysis_benchmark.rb` and record the measured overhead and server end-to-end time in `README.md`
-- [ ] T055 [P] Update `.github/workflows/ci.yml` (and Docker Compose docs) to run the MCP suite, `bundle exec bin/package-metrics mcp --help`, and the existing example analysis
-- [ ] T056 Run the full gates: `bundle exec rspec`, `bundle exec rubocop`, `docker compose run --rm app bundle exec rspec`, and `docker compose run --rm app bundle exec rubocop`; fix all failures
-- [ ] T057 Validate `specs/004-mcp-server/quickstart.md` end to end (HTTP, stdio, Docker host networking, SC-001–SC-014) and record any deviations
-- [ ] T058 Audit determinism, parity, loopback-only behavior, Origin/Host rejection, SC-010 (no analyzed code executed, no network references in HTML), logging (no source contents), and atomic export writes across `lib/package_metrics/mcp/`; fix gaps
-- [ ] T059 Verify 100% line coverage over `lib/package_metrics/mcp/` with `COVERAGE=true bundle exec rspec`, remove dead code, and confirm RuboCop reports no offenses
+- [X] T053 [P] Update `README.md` with MCP usage (HTTP/stdio), tool reference, client configuration, local-only security posture, concurrency/timeout policy, destination guarantee boundary, limitations, and roadmap
+- [X] T054 [P] Add the MCP adapter stage to `spec/benchmarks/analysis_benchmark.rb` and record the measured overhead and server end-to-end time in `README.md`
+- [X] T055 [P] Update `.github/workflows/ci.yml` (and Docker Compose docs) to run the MCP suite, `bundle exec bin/package-metrics mcp --help`, and the existing example analysis
+- [X] T056 Run the full gates: `bundle exec rspec`, `bundle exec rubocop`, `docker compose run --rm app bundle exec rspec`, and `docker compose run --rm app bundle exec rubocop`; fix all failures
+- [X] T057 Validate `specs/004-mcp-server/quickstart.md` end to end (HTTP, stdio, Docker host networking, SC-001–SC-014) and record any deviations
+- [X] T058 Audit determinism, parity, loopback-only behavior, Origin/Host rejection, SC-010 (no analyzed code executed, no network references in HTML), logging (no source contents), and atomic export writes across `lib/package_metrics/mcp/`; fix gaps
+- [X] T059 Verify 100% line coverage over `lib/package_metrics/mcp/` with `COVERAGE=true bundle exec rspec`, remove dead code, and confirm RuboCop reports no offenses
 
 ---
 

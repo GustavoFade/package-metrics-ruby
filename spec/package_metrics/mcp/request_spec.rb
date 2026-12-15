@@ -120,6 +120,26 @@ RSpec.describe PackageMetrics::Mcp::Request do
         .to raise_error(PackageMetrics::ConfigurationError, /distance threshold/)
     end
 
+    it "rejects a non-numeric distance threshold" do
+      expect { build({ paths: ["lib"], threshold_distance: "far" }) }
+        .to raise_error(PackageMetrics::ConfigurationError, /must be a number/)
+    end
+
+    it "rejects a blank config value" do
+      expect { build({ paths: ["lib"], config: "  " }) }
+        .to raise_error(PackageMetrics::ConfigurationError, /config cannot be empty/)
+    end
+
+    it "rejects blank exclude patterns" do
+      expect { build({ paths: ["lib"], exclude: [""] }) }
+        .to raise_error(PackageMetrics::ConfigurationError, /exclude patterns/)
+    end
+
+    it "rejects an unsupported mode" do
+      expect { build({ paths: ["lib"] }, mode: :bogus) }
+        .to raise_error(PackageMetrics::ConfigurationError, /unsupported request mode/)
+    end
+
     it "rejects a negative coupling threshold" do
       expect { build({ paths: ["lib"], threshold_efferent: -1 }) }
         .to raise_error(PackageMetrics::ConfigurationError, /efferent threshold/)

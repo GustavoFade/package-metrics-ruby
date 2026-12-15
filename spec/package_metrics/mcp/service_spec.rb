@@ -84,6 +84,19 @@ RSpec.describe PackageMetrics::Mcp::Service do
       end
     end
 
+    it "never executes the analyzed code" do
+      with_temporary_project(
+        "lib/explosive.rb" => "raise \"executed at load\"\nmodule Explosive\nend\n"
+      ) do |directory|
+        response = described_class.new(working_directory: directory, logger: logger)
+                                  .analyze(paths: ["lib"])
+
+        expect(response).not_to be_error
+        expect(response.content.first[:text]).to include("Packages:")
+        expect(logger.string).not_to include("executed at load")
+      end
+    end
+
     it "maps an invalid argument to invalid_request with the parameter" do
       response = service.analyze(paths: ["lib"], grouping: "module")
 

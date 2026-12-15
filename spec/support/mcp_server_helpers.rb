@@ -2,11 +2,13 @@
 
 require "fileutils"
 require "mcp"
+require "net/http"
 require "open3"
 require "rbconfig"
 require "socket"
 require "tempfile"
 require "timeout"
+require "uri"
 
 # Helpers for MCP integration specs: real server subprocesses, free ports,
 # readiness polling, high-level MCP clients, and temporary projects.
@@ -44,7 +46,7 @@ module McpServerHelpers
     def wait_ready
       Timeout.timeout(READY_TIMEOUT) do
         loop do
-          break if listening?
+          break if ready?
 
           raise "MCP server exited before becoming ready" unless alive?
 
@@ -93,6 +95,15 @@ module McpServerHelpers
     end
 
     private
+
+    def ready?
+      return listening? unless transport == :http
+
+      Net::HTTP.get_response(URI("http://#{host}:#{port}/other"))
+      true
+    rescue StandardError
+      false
+    end
 
     def listening?
       Socket.tcp(host, port, connect_timeout: 0.2).close

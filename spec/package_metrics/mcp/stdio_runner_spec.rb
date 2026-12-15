@@ -30,5 +30,14 @@ RSpec.describe PackageMetrics::Mcp::StdioRunner do
       expect(runner.call).to eq(0)
       expect(stderr.string).to be_empty
     end
+
+    it "uses the SDK stdio transport by default" do
+      transport = instance_double(MCP::Server::Transports::StdioTransport, open: nil)
+      allow(MCP::Server::Transports::StdioTransport).to receive(:new).and_return(transport)
+      default_runner = described_class.new(server: server)
+
+      expect(default_runner.call).to eq(0)
+      expect(transport).to have_received(:open)
+    end
   end
 end

@@ -222,10 +222,12 @@ docker compose run --rm app bundle exec rspec
 docker compose run --rm app bundle exec rubocop
 ```
 
-HTTP from the host on Linux, preserving loopback:
+HTTP from the host on Linux, preserving loopback. Compose v5 `run` no longer
+accepts `--network`, so use the built image directly:
 
 ```sh
-docker compose run --rm --network host app \
+docker build -t package-metrics .
+docker run --rm --network host -v "$PWD:/app" -w /app package-metrics \
   bundle exec bin/package-metrics mcp --transport http
 ```
 
@@ -257,6 +259,23 @@ spec's Future Roadmap.
 | SC-012 | A stdio client completes a call with stdout carrying only protocol frames |
 | SC-013 | Startup endpoint and every tool outcome appear in logs; no source contents |
 | SC-014 | Concurrent same-destination exports never leave a partial artifact |
+
+## 9. Recorded deviations
+
+Validated on 2026-12-15 with Ruby 4.0.1 locally and `ruby:3.3-slim` through
+Docker Compose:
+
+- **Docker HTTP networking**: Compose v5 rejects `docker compose run
+  --network host`. The validated path is `docker run --rm --network host` with
+  the built image (see section 7); the container stops gracefully with exit
+  `0`.
+- **File-only distance gate**: the MCP result honors a `fail_above_distance`
+  from the configuration file as structured gate data. The CLI keeps a
+  file-only gate out of its analysis payload and exit status, because its exit
+  gate is driven by `--fail-above-distance`. Tool-supplied values match the CLI
+  exactly. This is documented in the README's MCP section.
+- Docker Compose quality gates (`bundle exec rspec`, `bundle exec rubocop`)
+  pass with the full suite, including the subprocess MCP integration specs.
 
 ## Troubleshooting
 
