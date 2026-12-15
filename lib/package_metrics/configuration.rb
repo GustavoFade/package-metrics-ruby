@@ -20,6 +20,28 @@ module PackageMetrics
       new
     end
 
+    # Loads the effective configuration file: an explicit path when given,
+    # otherwise `.package_metrics.yml` in the working directory when present,
+    # otherwise the defaults.
+    #
+    # @param path [String, nil] explicit configuration file
+    # @param working_directory [String] root for the default file discovery
+    # @return [Configuration]
+    # @raise [ConfigurationError] when the explicit file is missing or invalid
+    # @since 0.3.0
+    def self.load(path: nil, working_directory: Dir.pwd)
+      candidate = path || default_file_in(working_directory)
+      return default if candidate.nil?
+
+      load_file(candidate)
+    end
+
+    def self.default_file_in(working_directory)
+      candidate = File.join(working_directory.to_s, DEFAULT_FILE)
+      candidate if File.exist?(candidate)
+    end
+    private_class_method :default_file_in
+
     def self.load_file(path)
       raise ConfigurationError, "configuration file not found: #{path}" unless File.exist?(path)
 

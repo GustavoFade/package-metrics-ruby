@@ -26,6 +26,11 @@ RSpec.describe PackageMetrics::CLI do
       expect(stdout.string).to include("package-metrics analyze")
       expect(stdout.string).to include("html")
     end
+
+    it "lists the mcp command" do
+      expect(run(["--help"])).to eq(0)
+      expect(stdout.string).to include("package-metrics mcp")
+    end
   end
 
   describe "analyze" do

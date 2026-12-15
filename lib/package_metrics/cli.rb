@@ -37,6 +37,7 @@ module PackageMetrics
       when nil, *HELP_FLAGS then print_help
       when *VERSION_FLAGS then print_version
       when "analyze" then run_analyze(argv.drop(1))
+      when "mcp" then run_mcp(argv.drop(1))
       else unknown_command(argv.first)
       end
     end
@@ -184,13 +185,7 @@ module PackageMetrics
     end
 
     def load_configuration(path)
-      return Configuration.load_file(path) if path
-
-      if File.exist?(Configuration::DEFAULT_FILE)
-        return Configuration.load_file(Configuration::DEFAULT_FILE)
-      end
-
-      Configuration.default
+      Configuration.load(path: path)
     end
 
     def cli_overrides(options)
@@ -330,6 +325,7 @@ module PackageMetrics
     def usage_text
       <<~HELP
         Usage: package-metrics analyze [PATHS...] [options]
+               package-metrics mcp [--transport http|stdio] [--host HOST] [--port PORT]
                package-metrics --version
                package-metrics --help
 
@@ -348,6 +344,12 @@ module PackageMetrics
           --version                    Prints the gem version
           -h, --help                   Prints this help
       HELP
+    end
+
+    def run_mcp(argv)
+      require "package_metrics/mcp"
+
+      Mcp::Command.run(argv, stdout: @stdout, stderr: @stderr)
     end
 
     def unknown_command(command)

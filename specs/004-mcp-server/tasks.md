@@ -21,12 +21,12 @@ Single Ruby gem: library code under `lib/package_metrics/`, specs under `spec/`,
 
 **Purpose**: Dependencies, CLI wiring, configuration reuse, and test helpers.
 
-- [ ] T001 Add `mcp`, `rack`, and `puma` runtime constraints to `package-metrics.gemspec` and `faraday` to the `:development, :test` group in `Gemfile`; refresh `Gemfile.lock` with `bundle install`
-- [ ] T002 [P] Write the failing CLI help spec in `spec/package_metrics/cli_spec.rb` first, then add the lazy `mcp` command dispatch and usage line to `lib/package_metrics/cli.rb`; the spec asserts `--help` lists `package-metrics mcp`
-- [ ] T003 [P] Write the failing configuration specs in `spec/package_metrics/configuration_spec.rb` first, then add `Configuration.load(path: nil, working_directory: Dir.pwd)` to `lib/package_metrics/configuration.rb`; cover explicit file, default `.package_metrics.yml` discovery, and missing-file behavior
-- [ ] T004 [P] Create `lib/package_metrics/mcp.rb` with the `PackageMetrics::Mcp` namespace and `require "mcp"`, ready for adapter requires added by later tasks
-- [ ] T005 [P] Add `spec/support/mcp_server_helpers.rb` with free-port allocation, subprocess spawn/readiness/termination, temporary project helpers, and official `MCP::Client` helpers used by integration specs
-- [ ] T006 [P] Extend `spec/package_metrics/gemspec_spec.rb` to assert the new runtime dependencies and that `lib/package_metrics/mcp/**/*.rb` is packaged in the gem
+- [X] T001 Add `mcp`, `rack`, and `puma` runtime constraints to `package-metrics.gemspec` and `faraday` to the `:development, :test` group in `Gemfile`; refresh `Gemfile.lock` with `bundle install`
+- [X] T002 [P] Write the failing CLI help spec in `spec/package_metrics/cli_spec.rb` first, then add the lazy `mcp` command dispatch and usage line to `lib/package_metrics/cli.rb`; the spec asserts `--help` lists `package-metrics mcp`
+- [X] T003 [P] Write the failing configuration specs in `spec/package_metrics/configuration_spec.rb` first, then add `Configuration.load(path: nil, working_directory: Dir.pwd)` to `lib/package_metrics/configuration.rb`; cover explicit file, default `.package_metrics.yml` discovery, and missing-file behavior
+- [X] T004 [P] Create `lib/package_metrics/mcp.rb` with the `PackageMetrics::Mcp` namespace and `require "mcp"`, ready for adapter requires added by later tasks
+- [X] T005 [P] Add `spec/support/mcp_server_helpers.rb` with free-port allocation, subprocess spawn/readiness/termination, temporary project helpers, and official `MCP::Client` helpers used by integration specs
+- [X] T006 [P] Extend `spec/package_metrics/gemspec_spec.rb` to assert the new runtime dependencies and that `lib/package_metrics/mcp/**/*.rb` is packaged in the gem
 
 ---
 

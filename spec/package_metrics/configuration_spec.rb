@@ -14,6 +14,37 @@ RSpec.describe PackageMetrics::Configuration do
     path
   end
 
+  describe ".load" do
+    it "loads an explicit configuration file" do
+      path = write_config("paths:\n  - lib\n")
+
+      expect(described_class.load(path: path).paths).to eq(["lib"])
+    end
+
+    it "discovers .package_metrics.yml in the working directory" do
+      write_config("paths:\n  - app\n")
+
+      expect(described_class.load(working_directory: dir).paths).to eq(["app"])
+    end
+
+    it "returns defaults when no configuration file exists" do
+      empty = Dir.mktmpdir
+
+      begin
+        config = described_class.load(working_directory: empty)
+        expect(config.paths).to eq([])
+        expect(config.grouping).to eq(:namespace)
+      ensure
+        FileUtils.remove_entry(empty)
+      end
+    end
+
+    it "raises when an explicit file is missing" do
+      expect { described_class.load(path: File.join(dir, "missing.yml")) }
+        .to raise_error(PackageMetrics::ConfigurationError, /configuration file not found/)
+    end
+  end
+
   describe ".load_file" do
     it "loads paths, exclusions, grouping, and thresholds" do
       path = write_config(<<~YAML)
