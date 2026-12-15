@@ -93,6 +93,22 @@ RSpec.describe PackageMetrics::Mcp::Request do
         .to raise_error(PackageMetrics::ConfigurationError, /configuration file not found/)
     end
 
+    it "rejects a configuration file that is not a mapping" do
+      write_config("- lib\n- app\n")
+
+      expect { build({ paths: ["lib"] }) }
+        .to raise_error(PackageMetrics::ConfigurationError, /expected a mapping/)
+    end
+
+    it "keeps a file-only gate without changing the distance threshold" do
+      write_config("fail_above_distance: 0.6\n")
+
+      config = build({ paths: ["lib"] })
+
+      expect(config.configuration.fail_above_distance).to eq(0.6)
+      expect(config.configuration.thresholds[:distance]).to be_nil
+    end
+
     it "rejects an invalid grouping" do
       expect { build({ paths: ["lib"], grouping: "module" }) }
         .to raise_error(PackageMetrics::ConfigurationError,

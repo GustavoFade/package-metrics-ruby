@@ -43,6 +43,22 @@ RSpec.describe PackageMetrics::Mcp::Service do
       end
     end
 
+    it "honors a configuration-file distance gate and reports it as data" do
+      with_temporary_project(
+        "lib/alpha.rb" => "class Alpha\nend\n",
+        ".package_metrics.yml" => "fail_above_distance: 0.6\n"
+      ) do |directory|
+        response = described_class.new(working_directory: directory, logger: logger)
+                                  .analyze(paths: ["lib"], grouping: "file")
+        gate = response.structured_content.dig("mcp", "gate")
+
+        expect(gate).to include("configured" => true, "threshold" => 0.6,
+                                "violated" => true)
+        expect(gate["packages_above_distance"]).to include("lib/alpha.rb")
+        expect(response.content.first[:text]).to include("Distance gate: FAILED at 0.6")
+      end
+    end
+
     it "surfaces configuration warnings in the envelope" do
       with_temporary_project(
         "lib/example.rb" => "module Example\nend\n",

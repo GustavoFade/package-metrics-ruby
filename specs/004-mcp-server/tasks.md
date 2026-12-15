@@ -139,15 +139,15 @@ Single Ruby gem: library code under `lib/package_metrics/`, specs under `spec/`,
 
 ### Tests for User Story 3
 
-- [ ] T047 [P] [US3] Extend `spec/package_metrics/mcp/request_spec.rb` for config-file precedence, additive excludes, grouping/threshold overrides, tool-supplied `fail_above_distance` setting `thresholds.distance`, invalid config errors, and warnings
-- [ ] T048 [P] [US3] Extend `spec/package_metrics/mcp/gate_spec.rb` for a config-file `fail_above_distance`, violated-package ordering, and threshold statuses
-- [ ] T049 [P] [US3] Configuration integration spec over HTTP and stdio for effective settings, warnings surfaced in results, gate outcomes, CLI parity, and invalid config leaving the server alive in `spec/integration/mcp_configuration_spec.rb`
+- [X] T047 [P] [US3] Extend `spec/package_metrics/mcp/request_spec.rb` for config-file precedence, additive excludes, grouping/threshold overrides, tool-supplied `fail_above_distance` setting `thresholds.distance`, invalid config errors, and warnings
+- [X] T048 [P] [US3] Extend `spec/package_metrics/mcp/gate_spec.rb` for a config-file `fail_above_distance`, violated-package ordering, and threshold statuses
+- [X] T049 [P] [US3] Configuration integration spec over HTTP and stdio for effective settings, warnings surfaced in results, gate outcomes, CLI parity, and invalid config leaving the server alive in `spec/integration/mcp_configuration_spec.rb`
 
 ### Implementation for User Story 3
 
-- [ ] T050 [US3] Write the failing all-excluded specs first, then add a fixture/configuration with valid Ruby files removed by globs and cover the FR-012 success-with-zero-packages path in `spec/package_metrics/mcp/service_spec.rb` and `spec/integration/mcp_configuration_spec.rb`
-- [ ] T051 [US3] Add `mcp.warnings` and `mcp.gate` to the analysis envelope and text in `lib/package_metrics/mcp/response.rb`, `lib/package_metrics/mcp/service.rb`, and `lib/package_metrics/mcp/text_report.rb`
-- [ ] T052 [US3] Align `fail_above_distance`/threshold semantics and threshold statuses with the CLI in `lib/package_metrics/mcp/gate.rb` and `lib/package_metrics/mcp/service.rb`; run the US3 specs and fix parity failures
+- [X] T050 [US3] Write the failing all-excluded specs first, then add a fixture/configuration with valid Ruby files removed by globs and cover the FR-012 success-with-zero-packages path in `spec/package_metrics/mcp/service_spec.rb` and `spec/integration/mcp_configuration_spec.rb`
+- [X] T051 [US3] Add `mcp.warnings` and `mcp.gate` to the analysis envelope and text in `lib/package_metrics/mcp/response.rb`, `lib/package_metrics/mcp/service.rb`, and `lib/package_metrics/mcp/text_report.rb`
+- [X] T052 [US3] Align `fail_above_distance`/threshold semantics and threshold statuses with the CLI in `lib/package_metrics/mcp/gate.rb` and `lib/package_metrics/mcp/service.rb`; run the US3 specs and fix parity failures
 
 **Checkpoint**: Configuration and gate behavior match the CLI.
 
