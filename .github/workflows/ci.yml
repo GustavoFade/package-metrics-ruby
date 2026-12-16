@@ -35,3 +35,6 @@ jobs:
         run: |
           bundle exec bin/package-metrics analyze examples/simple_app/lib --format json --output - > /dev/null
           bundle exec bin/package-metrics analyze examples/simple_app/lib --format html --output tmp/report.html
+
+      - name: MCP command help
+        run: bundle exec bin/package-metrics mcp --help > /dev/null

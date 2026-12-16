@@ -17,4 +17,20 @@ RSpec.describe "package-metrics.gemspec" do
   it "packages the self-contained report template assets" do
     expect(specification.files).to include(*template_files)
   end
+
+  it "declares the MCP server runtime dependencies" do
+    dependencies = specification.runtime_dependencies.to_h do |dependency|
+      [dependency.name, dependency.requirement.to_s]
+    end
+
+    expect(dependencies).to include(
+      "mcp" => "~> 1.13",
+      "rack" => ">= 3.0",
+      "puma" => ">= 6.0, < 9"
+    )
+  end
+
+  it "packages the MCP adapter sources" do
+    expect(specification.files).to include("lib/package_metrics/mcp.rb")
+  end
 end

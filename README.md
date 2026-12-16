@@ -202,6 +202,160 @@ package.dependents           # packages that depend on it (sorted)
 The result is immutable and deterministic: no timestamps, no absolute paths,
 and no network access.
 
+## MCP server
+
+PackageMetrics exposes the same static analysis to MCP-capable AI agents over
+two transports: **Streamable HTTP** on a loopback address and **stdio**. The
+server is a thin adapter over `PackageMetrics.analyze`: metric definitions,
+parsers, exporters, and CLI output are unchanged, and the analyzed code is
+never executed.
+
+### Start the server
+
+```sh
+# HTTP on the default loopback endpoint http://127.0.0.1:9393/mcp
+package-metrics mcp --transport http
+
+# Another loopback host or port
+package-metrics mcp --transport http --host localhost --port 9393
+
+# stdio, launched by the MCP client
+package-metrics mcp --transport stdio
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--transport http\|stdio` | `http` | Transport to serve. |
+| `--host HOST` | `127.0.0.1` | HTTP only. Must be `127.0.0.1`, `localhost`, or `::1`. |
+| `--port PORT` | `9393` | HTTP only. Integer between 1 and 65535. |
+| `-h`, `--help` | — | Prints the command usage. |
+
+Usage errors (non-loopback host, invalid port/transport, `--host`/`--port`
+with stdio, unknown options) exit `2` with a message on stderr and no stack
+trace. The MCP dependencies are loaded only for this subcommand.
+
+### Client configuration
+
+Claude Code, HTTP:
+
+```sh
+claude mcp add --transport http package-metrics http://127.0.0.1:9393/mcp
+```
+
+Claude Code, stdio:
+
+```sh
+claude mcp add package-metrics -- \
+  package-metrics mcp --transport stdio
+```
+
+Equivalent `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "package-metrics-http": {
+      "type": "http",
+      "url": "http://127.0.0.1:9393/mcp"
+    },
+    "package-metrics-stdio": {
+      "command": "bundle",
+      "args": ["exec", "bin/package-metrics", "mcp", "--transport", "stdio"],
+      "cwd": "/absolute/path/to/project"
+    }
+  }
+}
+```
+
+The server's working directory resolves relative paths and discovers
+`.package_metrics.yml`; an explicit `config` argument takes precedence.
+
+### Tools
+
+Both tools accept the analysis settings `paths` (required), `grouping`,
+`exclude`, `config`, `threshold_distance`, `threshold_afferent`,
+`threshold_efferent`, and `fail_above_distance`. Unknown arguments are rejected
+by the advertised JSON Schemas.
+
+**`analyze_project`** returns the complete metrics payload plus a terminal
+summary. The text content is the summary, followed by configuration warnings
+and a distance-gate line when configured. The structured content is the
+schema-1.0 payload (`analysis`, `overview`, `packages`, `ranking`,
+`skipped_files`, `threshold_statuses`) plus an adapter-only `mcp` object:
+
+```json
+{
+  "mcp": {
+    "warnings": [],
+    "gate": {
+      "configured": true,
+      "threshold": 0.7,
+      "violated": false,
+      "packages_above_distance": []
+    }
+  }
+}
+```
+
+**`export_report`** adds required `format` (`summary`, `json`, `csv`, or
+`html`), optional `output`, and optional `report_title`. Without `output` (or
+with `"-"`) the artifact is returned inline as text with
+`{ "format", "media_type", "destination": null, "byte_size" }` in structured
+content. With `output`, the artifact is written atomically and the response
+returns the destination and byte size. Artifact bytes are identical to the CLI
+exporters, and the HTML report stays self-contained and offline.
+
+Failures return `isError` results with structured
+`{ "error": { "code", "message", "parameter?" } }`. Codes are `invalid_path`,
+`invalid_request`, `write_error`, and `internal_error`; unexpected details go
+to stderr only, never into the tool result.
+
+### Security and operation
+
+- HTTP binds **loopback only**. Non-loopback hosts are refused before binding.
+- DNS-rebinding protection stays enabled: a non-loopback `Host` or an
+  unexpected browser `Origin` receives `403`; an absent `Origin` is accepted.
+- There is no authentication, TLS, or external exposure in this wave.
+- At most **8** HTTP analyses run concurrently; additional requests wait in the
+  server queue. The server imposes **no analysis timeout** — clients own their
+  timeouts, and a client disconnect discards the response while other requests
+  continue.
+- stdio stdout carries protocol frames only. Diagnostics, including one
+  `tool=<name> outcome=ok|error` line per call, go to stderr and never include
+  analyzed source contents.
+- `SIGINT`/`SIGTERM` drain in-flight requests without partial artifacts and
+  exit `0`; stdio exits `0` on end of input.
+- Export destinations guarantee only **atomic replacement and
+  last-write-wins**. Permission bits, ownership, and symbolic-link behavior are
+  not guaranteed.
+- Every call re-analyzes the current files; there is no cross-call cache.
+
+### Docker
+
+Tests and quality gates run through Docker Compose. For HTTP from the host on
+Linux, share the host network so the container still binds loopback. Compose
+v5 `run` no longer accepts `--network`, so use the built image directly:
+
+```sh
+docker build -t package-metrics .
+docker run --rm --network host -v "$PWD:/app" -w /app package-metrics \
+  bundle exec bin/package-metrics mcp --transport http
+```
+
+stdio is the portable container path; do not bind `0.0.0.0`.
+
+### Known deviations and roadmap
+
+- The MCP result honors a `fail_above_distance` from the configuration file as
+  structured gate data. The CLI keeps a file-only gate out of its analysis
+  payload and exit status (its exit gate is driven by
+  `--fail-above-distance`); tool-supplied values match the CLI exactly.
+- Inline HTML for large projects can be several megabytes; clients with smaller
+  message limits should pass `output`.
+- External exposure, bearer/OAuth tokens, TLS, configurable concurrency limits,
+  request cancellation, and destination permission/symlink policies are
+  deferred to the roadmap.
+
 ## HTML report
 
 The HTML report is a single self-contained file generated from the same
@@ -371,16 +525,21 @@ Baseline results for this delivery (Ruby 4.0.1, Linux x86_64/WSL2, single run of
 
 | Stage (1,000 files) | Iterations/s | Time per iteration |
 | --- | ---: | ---: |
-| Parser (discovery + read + Prism parse + extraction) | 10.3 | 97.04 ms |
-| Graph (1,000 packages, 1,000 edges, derived couplings) | 256.1 | 3.90 ms |
-| Metrics (1,000 `Package` objects derived) | 505.4 | 1.98 ms |
-| Export (summary + JSON + CSV) | 65.6 | 15.23 ms |
-| HTML export (1,000 packages) | 26.7 | 37.42 ms |
-| **End to end** (`PackageMetrics.analyze`) | **7.9** | **126.29 ms** |
+| Parser (discovery + read + Prism parse + extraction) | 6.9 | 144.83 ms |
+| Graph (1,000 packages, 1,000 edges, derived couplings) | 184.4 | 5.42 ms |
+| Metrics (1,000 `Package` objects derived) | 326.2 | 3.07 ms |
+| Export (summary + JSON + CSV) | 41.9 | 23.89 ms |
+| HTML export (1,000 packages) | 16.8 | 59.52 ms |
+| **End to end** (`PackageMetrics.analyze`) | **4.5** | **224.12 ms** |
+| MCP adapter (validation + payload + text) | 24.4 | 40.98 ms |
+| **MCP service** (`analyze_project` end to end) | **4.2** | **239.91 ms** |
 
 The end-to-end analysis of 1,000 files is two orders of magnitude below the
 60-second target (SC-006). Parsing dominates the runtime; the graph, metrics,
-and export stages are proportional to the input.
+and export stages are proportional to the input. The MCP service adds about 7%
+over the CLI end-to-end time (239.91 ms vs 224.12 ms), within the declared 10%
+tolerance; path validation is a metadata-only glob and each call parses files
+once inside the existing analysis.
 
 The HTML report for 1,000 packages renders in about 37 ms and is about 2.63 MB
 (2,631,403 bytes) of self-contained markup, styles, scripts, and embedded data.
@@ -452,7 +611,9 @@ package-metrics/
 │       ├── parser/              # file reading and Prism extraction
 │       ├── graph/               # registry, resolution, grouping, graph, Package
 │       ├── metrics/             # calculators: Ca, Ce, A, I, D, zone
-│       └── report/              # AnalysisResult, summary, JSON, CSV
+│       ├── mcp/                 # local MCP adapter: command, server, tools,
+│       │                        # service, request, transports, exporters
+│       └── report/              # AnalysisResult, summary, JSON, CSV, HTML
 ├── examples/simple_app/         # example project used end to end
 ├── spec/
 │   ├── factories/               # FactoryBot factories
@@ -479,6 +640,7 @@ bundle exec rake spec
 COVERAGE=true bundle exec rspec
 bundle exec rubocop
 bin/package-metrics analyze examples/simple_app/lib
+bin/package-metrics mcp --help
 
 # Performance benchmark (on demand)
 bundle exec ruby spec/benchmarks/analysis_benchmark.rb
